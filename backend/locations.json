@@ -1,0 +1,14 @@
+[
+  {
+    "id": 1,
+    "name": "Pilot lot",
+    "video": "videos/pilot.mp4",
+    "map": "bays-pilot.json"
+  },
+  {
+    "id": 2,
+    "name": "Indah Kembara",
+    "video": "videos/video_2026-12-03_23-56-47.mp4",
+    "map": "bays-second.json"
+  }
+]

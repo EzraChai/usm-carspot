@@ -1,12 +1,15 @@
 from fastapi import FastAPI
 from sqlalchemy import text
 
+from app.api.bays import router as bays_router
 from app.database import engine
 
 app = FastAPI(
     title="USM CarSpot API",
     version="0.1.0"
 )
+
+app.include_router(bays_router)
 
 @app.get("/health")
 def health():
