@@ -125,9 +125,3 @@ def predict_car_boxes(frame) -> np.ndarray:
     with _model_lock:
         result = get_model().predict(frame, imgsz=1280, classes=[2], verbose=False)[0]
     return result.boxes.xyxy.cpu().numpy()
-
-
-def detect_occupancy(frame, bays: dict) -> dict[str, str]:
-    car_boxes = predict_car_boxes(frame)
-    occupied = find_occupied_bays(car_boxes, bays)
-    return {bay_id: "occupied" if bay_id in occupied else "empty" for bay_id in bays}

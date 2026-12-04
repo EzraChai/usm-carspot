@@ -2,12 +2,10 @@ import asyncio
 import json
 import time
 
-import cv2
-import numpy as np
-from fastapi import APIRouter, File, HTTPException, UploadFile
+from fastapi import APIRouter, HTTPException
 from fastapi.responses import StreamingResponse
 
-from app.services.detector import available_maps, detect_occupancy, load_bays
+from app.services.detector import available_maps
 from app.services.locations import get_location, list_locations
 from app.services.occupancy_monitor import get_monitor
 
@@ -62,36 +60,6 @@ async def bay_status(location_id: int):
         "seconds": round(monitor.current_seconds, 1),
         "bays": monitor.snapshot(),
     }
-
-
-@router.post("/{location_id}/occupancy")
-def get_occupancy(location_id: int, image: UploadFile = File(...)):
-    location = _get_location_or_404(location_id)
-    content = image.file.read()
-    frame = cv2.imdecode(np.frombuffer(content, np.uint8), cv2.IMREAD_COLOR)
-    if frame is None:
-        raise HTTPException(status_code=400, detail="Uploaded file is not a valid image")
-
-    try:
-        bays = load_bays(location.map_name)
-    except FileNotFoundError as exc:
-        raise HTTPException(status_code=404, detail=str(exc)) from exc
-    except ValueError as exc:
-        raise HTTPException(status_code=400, detail=str(exc)) from exc
-
-    height, width = frame.shape[:2]
-    for bay_id, (polygon, _) in bays.items():
-        if (polygon < 0).any() or (polygon >= (width, height)).any():
-            raise HTTPException(
-                status_code=400,
-                detail=f"{bay_id} coordinates are outside the image. "
-                "Use its matching bay map and resolution.",
-            )
-
-    try:
-        return detect_occupancy(frame, bays)
-    except FileNotFoundError as exc:
-        raise HTTPException(status_code=500, detail=str(exc)) from exc
 
 
 def _sse(event: str, payload: dict) -> str:

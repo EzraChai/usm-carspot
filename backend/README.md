@@ -95,19 +95,8 @@ Test point:
 curl -N http://localhost:8000/bays/1/events
 ```
 
-### `POST /bays/{id}/occupancy`
-Single screenshot → JSON statuses (no debounce, no timeline):
-
-```bash
-curl -X POST http://localhost:8000/bays/2/occupancy \
-  -F image=@frame.jpg
-# → {"A01": "occupied", "A02": "empty", "A03": "empty"}
-```
-
-Errors: 404 unknown location/video/map, 400 invalid image or bay map that
-does not match the image resolution.
-
-Unknown location ids return 404 with the list of configured ids.
+Errors: 404 unknown location/video/map. Unknown location ids return 404 with
+the list of configured ids.
 
 ## How detection works
 
@@ -147,6 +136,21 @@ locations.json               # one entry per camera/place
 yolov8n.pt                   # model weights (gitignored)
 ```
 
+## Rate limits
+
+Per-client fixed-window limits (`app/rate_limit.py`), enforced before
+routing. SSE streams count once at connect, never while streaming.
+
+| Bucket | Routes | Default |
+| --- | --- | --- |
+| default | everything else | 60/min |
+| events | `GET /bays/{id}/events` | 30/min |
+
+Exceeding a limit returns `429` with a `Retry-After` header. Clients are
+identified by the first `X-Forwarded-For` hop, falling back to the socket
+address — requests arriving through one proxy (e.g. the Vite dev server)
+share a bucket.
+
 ## Configuration
 
 | Env var | Default | Purpose |
@@ -154,6 +158,9 @@ yolov8n.pt                   # model weights (gitignored)
 | `DATABASE_URL` | — | Postgres connection (required at import) |
 | `LOCATIONS_CONFIG` | `backend/locations.json` | Locations registry path |
 | `AI_ENGINE_DIR` | sibling `ai-engine/` | Where bay maps are read from |
+| `RATE_LIMIT_DISABLED` | `0` | Set `1` to disable rate limiting |
+| `RATE_LIMIT_PER_MINUTE` | `60` | Default bucket limit |
+| `RATE_LIMIT_EVENTS_PER_MINUTE` | `30` | SSE connect limit |
 
 ## Frontend integration
 
