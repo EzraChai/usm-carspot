@@ -2,12 +2,14 @@
   {
     "id": 1,
     "name": "Pilot lot",
+    "zone_name": "Pilot Zone",
     "video": "videos/pilot.mp4",
     "map": "bays-pilot.json"
   },
   {
     "id": 2,
     "name": "Indah Kembara",
+    "zone_name": "Indah Kembara",
     "video": "videos/video_2026-12-03_23-56-47.mp4",
     "map": "bays-second.json"
   }

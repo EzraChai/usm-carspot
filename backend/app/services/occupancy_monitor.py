@@ -8,7 +8,14 @@ import numpy as np
 
 from app.services.detector import find_occupied_bays, load_bays, predict_car_boxes
 
+import logging
+
+from app.database import SessionLocal
+from app.models import Bay, Zone
+
 SAMPLE_INTERVAL = 0.5
+
+logger = logging.getLogger(__name__)
 
 
 class OccupancyFilter:
@@ -39,13 +46,56 @@ class OccupancyFilter:
         self.stable = occupied
         return event
 
+def update_database_status(zone_name: str, bay_code: str, status: str):
+    db = SessionLocal()
+
+    try:
+        bay = (
+            db.query(Bay)
+            .join(Zone, Bay.zone_id == Zone.id)
+            .filter(
+                Zone.name == zone_name,
+                Bay.bay_code == bay_code
+            )
+            .first()
+        )
+
+        if bay is None:
+            logger.warning(
+                "Parking bay %s not found in zone %s",
+                bay_code,
+                zone_name
+            )
+            return
+
+        bay.current_status = status
+        db.commit()
+
+        logger.info(
+            "Updated %s in %s to %s",
+            bay_code,
+            zone_name,
+            status
+        )
+
+    except Exception:
+        db.rollback()
+        logger.exception(
+            "Failed to update %s in zone %s",
+            bay_code,
+            zone_name
+        )
+
+    finally:
+        db.close()
 
 class OccupancyMonitor:
     """Process one video on its own timeline and broadcast confirmed
     bay events to subscribers."""
 
-    def __init__(self, video_path, map_name, predict_fn=None):
+    def __init__(self, video_path, map_name, zone_name, predict_fn=None):
         self.video_path = Path(video_path)
+        self.zone_name = zone_name
         self.bays = load_bays(map_name)
         self.predict = predict_fn or predict_car_boxes
         self.filters = {bay_id: OccupancyFilter() for bay_id in self.bays}
@@ -145,6 +195,8 @@ class OccupancyMonitor:
                 self.current_seconds = seconds
 
                 for payload in confirmed:
+                    database_status = ("occupied" if payload["status"] == "occupied" else "free")
+                    update_database_status(self.zone_name, payload["bay"], database_status)
                     self._emit(payload)
 
             lag = (started + frame_number / fps) - time.monotonic()
@@ -156,15 +208,27 @@ class OccupancyMonitor:
             self.finished = True
 
 
-_monitors: dict[tuple[str, str], OccupancyMonitor] = {}
+_monitors: dict[tuple[str, str, str], OccupancyMonitor] = {}
 _registry_lock = threading.Lock()
 
 
-def get_monitor(video_path, map_name, predict_fn=None) -> OccupancyMonitor:
-    key = (str(Path(video_path).resolve()), map_name)
+def get_monitor(video_path, map_name, zone_name, predict_fn=None):
+    key = (
+        str(Path(video_path).resolve()),
+        map_name,
+        zone_name
+    )
+
     with _registry_lock:
         monitor = _monitors.get(key)
+
         if monitor is None or monitor.finished:
-            monitor = OccupancyMonitor(video_path, map_name, predict_fn=predict_fn)
+            monitor = OccupancyMonitor(
+                video_path,
+                map_name,
+                zone_name,
+                predict_fn=predict_fn
+            )
             _monitors[key] = monitor
+
         return monitor

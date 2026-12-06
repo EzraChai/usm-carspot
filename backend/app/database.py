@@ -1,8 +1,10 @@
+
 import os
 from pathlib import Path
 
 from dotenv import load_dotenv
 from sqlalchemy import create_engine
+from sqlalchemy.orm import sessionmaker
 
 load_dotenv(Path(__file__).resolve().parents[1] / ".env")
 
@@ -17,3 +19,19 @@ engine = create_engine(
     pool_size=5,
     max_overflow=2
 )
+
+# Create a reusable database session factory
+SessionLocal = sessionmaker(
+    bind=engine,
+    autoflush=False,
+    autocommit=False
+)
+
+
+# Provide a database session to FastAPI endpoints
+def get_db():
+    db = SessionLocal()
+    try:
+        yield db
+    finally:
+        db.close()
