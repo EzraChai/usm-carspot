@@ -1,76 +1,149 @@
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
+import {
+  getOverview,
+  getZoneAnalytics,
+  getHourlyHistory,
+} from "../services/api";
+
 import "./Analytics.css";
 
-const analyticsData = {
-  "7days": {
-    daily: [
-      { day: "Mon", occupancy: 48 },
-      { day: "Tue", occupancy: 55 },
-      { day: "Wed", occupancy: 62 },
-      { day: "Thu", occupancy: 58 },
-      { day: "Fri", occupancy: 72 },
-      { day: "Sat", occupancy: 42 },
-      { day: "Sun", occupancy: 35 },
-    ],
-    average: 53,
-    peak: 72,
-    peakDay: "Friday",
-  },
-  "30days": {
-    daily: [
-      { day: "Week 1", occupancy: 45 },
-      { day: "Week 2", occupancy: 57 },
-      { day: "Week 3", occupancy: 63 },
-      { day: "Week 4", occupancy: 59 },
-    ],
-    average: 56,
-    peak: 78,
-    peakDay: "Week 3",
-  },
-};
-
-const hourlyData = [
-  { hour: "7 AM", occupancy: 15 },
-  { hour: "8 AM", occupancy: 32 },
-  { hour: "9 AM", occupancy: 58 },
-  { hour: "10 AM", occupancy: 72 },
-  { hour: "11 AM", occupancy: 80 },
-  { hour: "12 PM", occupancy: 68 },
-  { hour: "1 PM", occupancy: 75 },
-  { hour: "2 PM", occupancy: 85 },
-  { hour: "3 PM", occupancy: 78 },
-  { hour: "4 PM", occupancy: 62 },
-  { hour: "5 PM", occupancy: 40 },
-  { hour: "6 PM", occupancy: 20 },
-];
-
-const zoneData = [
-  { name: "Engineering Zone A", occupied: 65, capacity: 80 },
-  { name: "Engineering Zone B", occupied: 45, capacity: 70 },
-  { name: "Main Zone A", occupied: 100, capacity: 120 },
-  { name: "Residential Zone", occupied: 55, capacity: 100 },
-];
-
 function Analytics() {
-  const [dateRange, setDateRange] = useState("7days");
+  const [dateRange, setDateRange] = useState("7");
+  const [overview, setOverview] = useState(null);
+  const [history, setHistory] = useState([]);
+  const [zones, setZones] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
 
-  const selectedData = analyticsData[dateRange];
+  useEffect(() => {
+    async function loadAnalytics() {
+      try {
+        setLoading(true);
+        setError("");
 
-  const zoneStats = useMemo(() => {
-    return zoneData.map((zone) => ({
-      ...zone,
-      percentage: Math.round((zone.occupied / zone.capacity) * 100),
+        const [overviewData, historyData, zoneData] =
+          await Promise.all([
+            getOverview(),
+            getHourlyHistory(Number(dateRange)),
+            getZoneAnalytics(),
+          ]);
+
+        setOverview(overviewData);
+        setHistory(historyData.history);
+        setZones(zoneData);
+      } catch (err) {
+        setError(err.message);
+      } finally {
+        setLoading(false);
+      }
+    }
+
+    loadAnalytics();
+  }, [dateRange]);
+
+  const summary = useMemo(() => {
+    if (history.length === 0) {
+      return {
+        average: 0,
+        peak: 0,
+        peakPeriod: "No data",
+      };
+    }
+
+    const average =
+      history.reduce(
+        (sum, item) => sum + item.occupancy_percentage,
+        0
+      ) / history.length;
+
+    const peakRecord = history.reduce((highest, item) =>
+      item.occupancy_percentage > highest.occupancy_percentage
+        ? item
+        : highest
+    );
+
+    return {
+      average: Number(average.toFixed(2)),
+      peak: peakRecord.occupancy_percentage,
+      peakPeriod: new Date(
+        peakRecord.hour_start
+      ).toLocaleString(),
+    };
+  }, [history]);
+
+  const dailyData = useMemo(() => {
+    const grouped = {};
+
+    history.forEach((item) => {
+      const date = new Date(item.hour_start);
+      const key = date.toLocaleDateString();
+
+      if (!grouped[key]) {
+        grouped[key] = {
+          day: key,
+          total: 0,
+          count: 0,
+        };
+      }
+
+      grouped[key].total += item.occupancy_percentage;
+      grouped[key].count += 1;
+    });
+
+    return Object.values(grouped).map((item) => ({
+      day: item.day,
+      occupancy: Number(
+        (item.total / item.count).toFixed(2)
+      ),
     }));
-  }, []);
+  }, [history]);
+
+  const hourlyData = useMemo(() => {
+    return history.map((item) => {
+      const date = new Date(item.hour_start);
+
+      return {
+        hour: date.toLocaleString([], {
+          month: "short",
+          day: "numeric",
+          hour: "numeric",
+        }),
+        occupancy: item.occupancy_percentage,
+      };
+    });
+  }, [history]);
 
   const chartPoints = hourlyData
     .map((item, index) => {
-      const x = 40 + index * (520 / (hourlyData.length - 1));
+      const x =
+        40 +
+        index * (520 / Math.max(hourlyData.length - 1, 1));
+
       const y = 190 - (item.occupancy / 100) * 160;
+
       return `${x},${y}`;
     })
     .join(" ");
+
+  if (loading) {
+    return (
+      <div className="analytics-page">
+        <p>Loading analytics...</p>
+      </div>
+    );
+  }
+
+  if (error) {
+    return (
+      <div className="analytics-page">
+        <h2>Analytics Dashboard</h2>
+        <p style={{ color: "red" }}>
+          Unable to load analytics: {error}
+        </p>
+      </div>
+    );
+  }
 
   return (
     <div className="analytics-page">
@@ -85,8 +158,8 @@ function Analytics() {
           onChange={(e) => setDateRange(e.target.value)}
           className="date-filter"
         >
-          <option value="7days">Last 7 Days</option>
-          <option value="30days">Last 30 Days</option>
+          <option value="7">Last 7 Days</option>
+          <option value="30">Last 30 Days</option>
         </select>
       </div>
 
@@ -94,26 +167,26 @@ function Analytics() {
       <div className="analytics-summary">
         <div className="analytics-card">
           <p>Average Occupancy</p>
-          <h2>{selectedData.average}%</h2>
-          <span>Average across the selected period</span>
+          <h2>{summary.average}%</h2>
+          <span>Average across recorded hours</span>
         </div>
 
         <div className="analytics-card">
           <p>Peak Occupancy</p>
-          <h2>{selectedData.peak}%</h2>
+          <h2>{summary.peak}%</h2>
           <span>Highest recorded occupancy</span>
         </div>
 
         <div className="analytics-card">
           <p>Peak Period</p>
-          <h2>{selectedData.peakDay}</h2>
-          <span>Period with highest occupancy</span>
+          <h2>{summary.peakPeriod}</h2>
+          <span>Time of highest occupancy</span>
         </div>
 
         <div className="analytics-card">
           <p>Registered Bays</p>
-          <h2>500</h2>
-          <span>Demo registered parking spaces</span>
+          <h2>{overview.total_bays}</h2>
+          <span>Active parking bays</span>
         </div>
       </div>
 
@@ -122,68 +195,79 @@ function Analytics() {
         <div className="panel-heading">
           <div>
             <h3>Hourly Occupancy Trend</h3>
-            <p>Example occupancy throughout the day</p>
+            <p>Historical occupancy retrieved from the database</p>
           </div>
           <span className="chart-unit">Occupancy (%)</span>
         </div>
 
-        <div className="line-chart-container">
-          <svg
-            viewBox="0 0 580 230"
-            className="line-chart"
-            role="img"
-            aria-label="Demo hourly parking occupancy line chart"
-          >
-            {[0, 25, 50, 75, 100].map((value) => {
-              const y = 190 - (value / 100) * 160;
+        {hourlyData.length > 0 ? (
+          <div className="line-chart-container">
+            <svg
+              viewBox="0 0 580 230"
+              className="line-chart"
+              role="img"
+              aria-label="Historical hourly parking occupancy chart"
+            >
+              {[0, 25, 50, 75, 100].map((value) => {
+                const y = 190 - (value / 100) * 160;
 
-              return (
-                <g key={value}>
-                  <line
-                    x1="40"
-                    y1={y}
-                    x2="560"
-                    y2={y}
-                    className="chart-grid-line"
-                  />
-                  <text x="30" y={y + 4} textAnchor="end">
-                    {value}
-                  </text>
-                </g>
-              );
-            })}
-
-            <polyline
-              points={chartPoints}
-              className="occupancy-line"
-            />
-
-            {hourlyData.map((item, index) => {
-              const x = 40 + index * (520 / (hourlyData.length - 1));
-              const y = 190 - (item.occupancy / 100) * 160;
-
-              return (
-                <g key={item.hour}>
-                  <circle
-                    cx={x}
-                    cy={y}
-                    r="4"
-                    className="chart-point"
-                  />
-                  {index % 2 === 0 && (
-                    <text
-                      x={x}
-                      y="215"
-                      textAnchor="middle"
-                    >
-                      {item.hour}
+                return (
+                  <g key={value}>
+                    <line
+                      x1="40"
+                      y1={y}
+                      x2="560"
+                      y2={y}
+                      className="chart-grid-line"
+                    />
+                    <text x="30" y={y + 4} textAnchor="end">
+                      {value}
                     </text>
-                  )}
-                </g>
-              );
-            })}
-          </svg>
-        </div>
+                  </g>
+                );
+              })}
+
+              <polyline
+                points={chartPoints}
+                className="occupancy-line"
+              />
+
+              {hourlyData.map((item, index) => {
+                const x =
+                  40 +
+                  index * (520 / Math.max(hourlyData.length - 1, 1));
+
+                const y = 190 - (item.occupancy / 100) * 160;
+
+                return (
+                  <g key={`${item.hour}-${index}`}>
+                    <circle
+                      cx={x}
+                      cy={y}
+                      r="3"
+                      className="chart-point"
+                    />
+
+                    {index % Math.max(
+                      Math.ceil(hourlyData.length / 8),
+                      1
+                    ) === 0 && (
+                      <text
+                        x={x}
+                        y="215"
+                        textAnchor="middle"
+                      >
+                        {item.hour}
+                      </text>
+                    )}
+                  </g>
+                );
+              })}
+            </svg>
+          </div>
+        ) : (
+          <p>No historical occupancy records available.</p>
+        )}
       </div>
 
       {/* Daily Trend and Occupancy Distribution */}
@@ -192,38 +276,55 @@ function Analytics() {
           <div className="panel-heading">
             <div>
               <h3>Daily Occupancy Trend</h3>
-              <p>Average occupancy by day or week</p>
+              <p>Average occupancy by day</p>
             </div>
           </div>
 
-          <div className="bar-chart">
-            {selectedData.daily.map((item) => (
-              <div className="bar-item" key={item.day}>
-                <div className="bar-value">{item.occupancy}%</div>
-                <div className="bar-track">
-                  <div
-                    className="bar-fill"
-                    style={{ height: `${item.occupancy}%` }}
-                  />
+          {dailyData.length > 0 ? (
+            <div className="bar-chart">
+              {dailyData.map((item) => (
+                <div className="bar-item" key={item.day}>
+                  <div className="bar-value">
+                    {item.occupancy}%
+                  </div>
+
+                  <div className="bar-track">
+                    <div
+                      className="bar-fill"
+                      style={{
+                        height: `${item.occupancy}%`,
+                      }}
+                    />
+                  </div>
+
+                  <span>{item.day}</span>
                 </div>
-                <span>{item.day}</span>
-              </div>
-            ))}
-          </div>
+              ))}
+            </div>
+          ) : (
+            <p>No daily data available.</p>
+          )}
         </div>
 
         <div className="analytics-panel">
           <div className="panel-heading">
             <div>
-              <h3>Occupancy Distribution</h3>
-              <p>Overall parking space distribution</p>
+              <h3>Current Occupancy Distribution</h3>
+              <p>Current parking space distribution</p>
             </div>
           </div>
 
           <div className="distribution-content">
-            <div className="donut-chart">
+            <div
+              className="donut-chart"
+              style={{
+                background: `conic-gradient(#2563eb ${overview.occupancy_percentage}%, #e2e8f0 ${overview.occupancy_percentage}%)`,
+              }}
+            >
               <div className="donut-center">
-                <strong>63%</strong>
+                <strong>
+                  {overview.occupancy_percentage}%
+                </strong>
                 <span>Occupied</span>
               </div>
             </div>
@@ -232,12 +333,13 @@ function Analytics() {
               <div>
                 <span className="legend-dot occupied-dot" />
                 Occupied
-                <strong>315</strong>
+                <strong>{overview.occupied_bays}</strong>
               </div>
+
               <div>
                 <span className="legend-dot available-dot" />
                 Available
-                <strong>185</strong>
+                <strong>{overview.available_bays}</strong>
               </div>
             </div>
           </div>
@@ -249,36 +351,50 @@ function Analytics() {
         <div className="panel-heading">
           <div>
             <h3>Parking Zone Utilization</h3>
-            <p>Occupied spaces compared with each zone's capacity</p>
+            <p>Current occupancy by parking zone</p>
           </div>
         </div>
 
         <div className="zone-chart">
-          {zoneStats.map((zone) => (
-            <div className="zone-chart-row" key={zone.name}>
+          {zones.map((zone) => (
+            <div
+              className="zone-chart-row"
+              key={zone.zone_id}
+            >
               <div className="zone-chart-info">
-                <strong>{zone.name}</strong>
+                <strong>{zone.zone_name}</strong>
+
                 <span>
-                  {zone.occupied} / {zone.capacity} bays ({zone.percentage}%)
+                  {zone.occupied_bays} / {zone.total_bays} bays
+                  ({zone.occupancy_percentage}%)
                 </span>
               </div>
 
               <div className="zone-progress-track">
                 <div
                   className={`zone-progress-fill ${
-                    zone.percentage >= 80 ? "high-occupancy" : ""
+                    zone.occupancy_percentage >= 80
+                      ? "high-occupancy"
+                      : ""
                   }`}
-                  style={{ width: `${zone.percentage}%` }}
+                  style={{
+                    width: `${zone.occupancy_percentage}%`,
+                  }}
                 />
               </div>
             </div>
           ))}
+
+          {zones.length === 0 && (
+            <p>No active parking zones found.</p>
+          )}
         </div>
       </div>
 
       <p className="analytics-disclaimer">
-        Demo analytics data only. Live analytics will be connected to the
-        backend and YOLOv8 occupancy records in a later integration step.
+        Historical figures are calculated from hourly occupancy
+        summaries. Current occupancy is retrieved from the database.
+        Demo records may be simulated.
       </p>
     </div>
   );

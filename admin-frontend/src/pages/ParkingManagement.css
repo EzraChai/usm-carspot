@@ -359,3 +359,17 @@
     max-width: none;
   }
 }
+
+.parking-status.inactive {
+  background: #f1f5f9;
+  color: #64748b;
+}
+
+.parking-error {
+  padding: 12px 16px;
+  border: 1px solid #fecaca;
+  background: #fef2f2;
+  color: #b91c1c;
+  border-radius: 8px;
+  font-size: 13px;
+}

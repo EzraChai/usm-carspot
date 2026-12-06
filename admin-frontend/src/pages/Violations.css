@@ -304,3 +304,44 @@
     width: 100%;
   }
 }
+
+.remarks-label {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 24px;
+  color: #334155;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.remarks-label textarea {
+  width: 100%;
+  min-height: 90px;
+  padding: 12px 14px;
+  border: 1px solid #dbe2ea;
+  border-radius: 8px;
+  background: white;
+  color: #334155;
+  font-family: inherit;
+  font-size: 13px;
+  line-height: 1.5;
+  resize: vertical;
+  box-sizing: border-box;
+  outline: none;
+  transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+.remarks-label textarea::placeholder {
+  color: #94a3b8;
+}
+
+.remarks-label textarea:focus {
+  border-color: #2563eb;
+  box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
+}
+
+.remarks-label textarea:disabled {
+  background: #f8fafc;
+  cursor: not-allowed;
+}

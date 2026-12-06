@@ -1,111 +1,96 @@
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
+import {
+  getViolations,
+  reviewViolation,
+} from "../services/api";
 import "./Violations.css";
 
-const initialViolations = [
-  {
-    id: "V001",
-    bay: "A001",
-    zone: "Engineering Zone A",
-    vehicle: "ABC 1234",
-    type: "Long Occupancy",
-    detectedAt: "2026-12-05 09:30",
-    duration: "4 hours 20 minutes",
-    status: "Pending",
-  },
-  {
-    id: "V002",
-    bay: "B001",
-    zone: "Engineering Zone B",
-    vehicle: "PQR 5678",
-    type: "Reserved Bay Misuse",
-    detectedAt: "2026-12-05 10:15",
-    duration: "1 hour 10 minutes",
-    status: "Pending",
-  },
-  {
-    id: "V003",
-    bay: "C002",
-    zone: "Main Zone A",
-    vehicle: "WXY 9012",
-    type: "Long Occupancy",
-    detectedAt: "2026-12-04 14:20",
-    duration: "5 hours 30 minutes",
-    status: "Confirmed",
-  },
-  {
-    id: "V004",
-    bay: "D001",
-    zone: "Residential Zone",
-    vehicle: "JKL 3456",
-    type: "Reserved Bay Misuse",
-    detectedAt: "2026-12-04 11:45",
-    duration: "45 minutes",
-    status: "Dismissed",
-  },
-  {
-    id: "V005",
-    bay: "A004",
-    zone: "Engineering Zone A",
-    vehicle: "MNO 7890",
-    type: "Long Occupancy",
-    detectedAt: "2026-12-03 08:00",
-    duration: "6 hours 15 minutes",
-    status: "Pending",
-  },
-];
+function formatDate(value) {
+  if (!value) return "-";
+
+  return new Date(value).toLocaleString();
+}
 
 function Violations() {
-  const [violations, setViolations] = useState(initialViolations);
+  const [violations, setViolations] = useState([]);
   const [search, setSearch] = useState("");
   const [statusFilter, setStatusFilter] = useState("All");
-  const [typeFilter, setTypeFilter] = useState("All");
   const [selectedViolation, setSelectedViolation] = useState(null);
+  const [remarks, setRemarks] = useState("");
+  const [loading, setLoading] = useState(true);
+  const [saving, setSaving] = useState(false);
+  const [error, setError] = useState("");
+
+  async function loadViolations() {
+    try {
+      setLoading(true);
+      setError("");
+
+      const data = await getViolations();
+      setViolations(data);
+    } catch (err) {
+      setError(err.message || "Failed to load violations.");
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  useEffect(() => {
+    loadViolations();
+  }, []);
 
   const filteredViolations = useMemo(() => {
     return violations.filter((violation) => {
       const keyword = search.toLowerCase();
 
       const matchesSearch =
-        violation.id.toLowerCase().includes(keyword) ||
-        violation.bay.toLowerCase().includes(keyword) ||
-        violation.vehicle.toLowerCase().includes(keyword) ||
-        violation.zone.toLowerCase().includes(keyword);
+        String(violation.id).includes(keyword) ||
+        violation.bay_code.toLowerCase().includes(keyword) ||
+        violation.zone_name.toLowerCase().includes(keyword);
 
       const matchesStatus =
         statusFilter === "All" ||
-        violation.status === statusFilter;
+        violation.review_status === statusFilter.toLowerCase();
 
-      const matchesType =
-        typeFilter === "All" ||
-        violation.type === typeFilter;
-
-      return matchesSearch && matchesStatus && matchesType;
+      return matchesSearch && matchesStatus;
     });
-  }, [violations, search, statusFilter, typeFilter]);
+  }, [violations, search, statusFilter]);
 
   const pendingCount = violations.filter(
-    (v) => v.status === "Pending"
+    (v) => v.review_status === "pending"
   ).length;
 
   const confirmedCount = violations.filter(
-    (v) => v.status === "Confirmed"
+    (v) => v.review_status === "confirmed"
   ).length;
 
   const dismissedCount = violations.filter(
-    (v) => v.status === "Dismissed"
+    (v) => v.review_status === "dismissed"
   ).length;
 
-  function updateViolationStatus(id, newStatus) {
-    setViolations((previous) =>
-      previous.map((violation) =>
-        violation.id === id
-          ? { ...violation, status: newStatus }
-          : violation
-      )
-    );
+  async function handleReview(newStatus) {
+    if (!selectedViolation) return;
 
-    setSelectedViolation(null);
+    try {
+      setSaving(true);
+      setError("");
+
+      await reviewViolation(
+        selectedViolation.id,
+        newStatus,
+        remarks
+      );
+
+      setSelectedViolation(null);
+      setRemarks("");
+
+      await loadViolations();
+    } catch (err) {
+      setError(err.message || "Failed to update violation.");
+    } finally {
+      setSaving(false);
+    }
   }
 
   return (
@@ -117,7 +102,10 @@ function Violations() {
         </div>
       </div>
 
-      {/* Summary Cards */}
+      {error && (
+        <div className="parking-error">{error}</div>
+      )}
+
       <div className="violations-summary">
         <div className="violation-summary-card">
           <span>Total Violations</span>
@@ -140,11 +128,10 @@ function Violations() {
         </div>
       </div>
 
-      {/* Filters */}
       <div className="violations-filters">
         <input
           type="text"
-          placeholder="Search ID, bay, vehicle or zone..."
+          placeholder="Search violation ID, bay or zone..."
           value={search}
           onChange={(e) => setSearch(e.target.value)}
         />
@@ -158,27 +145,14 @@ function Violations() {
           <option value="Confirmed">Confirmed</option>
           <option value="Dismissed">Dismissed</option>
         </select>
-
-        <select
-          value={typeFilter}
-          onChange={(e) => setTypeFilter(e.target.value)}
-        >
-          <option value="All">All Types</option>
-          <option value="Long Occupancy">Long Occupancy</option>
-          <option value="Reserved Bay Misuse">
-            Reserved Bay Misuse
-          </option>
-        </select>
       </div>
 
-      {/* Violations Table */}
       <div className="violations-table-container">
         <table className="violations-table">
           <thead>
             <tr>
               <th>Violation ID</th>
               <th>Parking Bay</th>
-              <th>Vehicle</th>
               <th>Violation Type</th>
               <th>Detected At</th>
               <th>Status</th>
@@ -187,28 +161,43 @@ function Violations() {
           </thead>
 
           <tbody>
-            {filteredViolations.length > 0 ? (
+            {loading ? (
+              <tr>
+                <td colSpan="6" className="empty-state">
+                  Loading violations...
+                </td>
+              </tr>
+            ) : filteredViolations.length > 0 ? (
               filteredViolations.map((violation) => (
                 <tr key={violation.id}>
-                  <td>{violation.id}</td>
                   <td>
-                    <strong>{violation.bay}</strong>
-                    <small>{violation.zone}</small>
+                    V{String(violation.id).padStart(3, "0")}
                   </td>
-                  <td>{violation.vehicle}</td>
-                  <td>{violation.type}</td>
-                  <td>{violation.detectedAt}</td>
+
+                  <td>
+                    <strong>{violation.bay_code}</strong>
+                    <small>{violation.zone_name}</small>
+                  </td>
+
+                  <td>{violation.violation_type}</td>
+
+                  <td>{formatDate(violation.detected_at)}</td>
+
                   <td>
                     <span
-                      className={`violation-status ${violation.status.toLowerCase()}`}
+                      className={`violation-status ${violation.review_status}`}
                     >
-                      {violation.status}
+                      {violation.review_status}
                     </span>
                   </td>
+
                   <td>
                     <button
                       className="review-button"
-                      onClick={() => setSelectedViolation(violation)}
+                      onClick={() => {
+                        setSelectedViolation(violation);
+                        setRemarks(violation.remarks || "");
+                      }}
                     >
                       Review
                     </button>
@@ -217,7 +206,7 @@ function Violations() {
               ))
             ) : (
               <tr>
-                <td colSpan="7" className="empty-state">
+                <td colSpan="6" className="empty-state">
                   No violations found.
                 </td>
               </tr>
@@ -226,11 +215,10 @@ function Violations() {
         </table>
       </div>
 
-      {/* Review Modal */}
       {selectedViolation && (
         <div
           className="violation-modal-overlay"
-          onClick={() => setSelectedViolation(null)}
+          onClick={() => !saving && setSelectedViolation(null)}
         >
           <div
             className="violation-modal"
@@ -238,8 +226,10 @@ function Violations() {
           >
             <div className="violation-modal-header">
               <h2>Review Violation</h2>
+
               <button
                 className="close-modal"
+                disabled={saving}
                 onClick={() => setSelectedViolation(null)}
               >
                 ×
@@ -249,74 +239,73 @@ function Violations() {
             <div className="violation-details">
               <div>
                 <span>Violation ID</span>
-                <strong>{selectedViolation.id}</strong>
+                <strong>
+                  V{String(selectedViolation.id).padStart(3, "0")}
+                </strong>
               </div>
 
               <div>
                 <span>Violation Type</span>
-                <strong>{selectedViolation.type}</strong>
+                <strong>{selectedViolation.violation_type}</strong>
               </div>
 
               <div>
                 <span>Parking Bay</span>
-                <strong>{selectedViolation.bay}</strong>
+                <strong>{selectedViolation.bay_code}</strong>
               </div>
 
               <div>
                 <span>Parking Zone</span>
-                <strong>{selectedViolation.zone}</strong>
-              </div>
-
-              <div>
-                <span>Vehicle</span>
-                <strong>{selectedViolation.vehicle}</strong>
+                <strong>{selectedViolation.zone_name}</strong>
               </div>
 
               <div>
                 <span>Detection Time</span>
-                <strong>{selectedViolation.detectedAt}</strong>
-              </div>
-
-              <div>
-                <span>Occupancy Duration</span>
-                <strong>{selectedViolation.duration}</strong>
+                <strong>
+                  {formatDate(selectedViolation.detected_at)}
+                </strong>
               </div>
 
               <div>
                 <span>Current Status</span>
-                <strong>{selectedViolation.status}</strong>
+                <strong>{selectedViolation.review_status}</strong>
               </div>
             </div>
 
-            <p className="review-notice">
-              Please verify the detection before confirming a violation.
-              Confirming does not automatically issue a penalty.
-            </p>
+            {selectedViolation.evidence_image_path && (
+              <div>
+                <span>Evidence Image Path</span>
+                <p>{selectedViolation.evidence_image_path}</p>
+              </div>
+            )}
 
-            {selectedViolation.status === "Pending" ? (
+            <label className="remarks-label">
+              Review Remarks
+              <textarea
+                value={remarks}
+                onChange={(e) => setRemarks(e.target.value)}
+                placeholder="Enter review remarks..."
+                rows="3"
+                disabled={saving}
+              />
+            </label>
+
+            {selectedViolation.review_status === "pending" ? (
               <div className="review-actions">
                 <button
                   className="dismiss-button"
-                  onClick={() =>
-                    updateViolationStatus(
-                      selectedViolation.id,
-                      "Dismissed"
-                    )
-                  }
+                  disabled={saving}
+                  onClick={() => handleReview("dismissed")}
                 >
-                  Dismiss
+                  {saving ? "Saving..." : "Dismiss"}
                 </button>
 
                 <button
                   className="confirm-button"
-                  onClick={() =>
-                    updateViolationStatus(
-                      selectedViolation.id,
-                      "Confirmed"
-                    )
-                  }
+                  disabled={saving}
+                  onClick={() => handleReview("confirmed")}
                 >
-                  Confirm Violation
+                  {saving ? "Saving..." : "Confirm Violation"}
                 </button>
               </div>
             ) : (
