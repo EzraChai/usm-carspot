@@ -1,0 +1,361 @@
+
+.parking-management {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+.parking-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 15px;
+}
+
+.parking-heading h2 {
+  font-size: 21px;
+  margin-bottom: 7px;
+}
+
+.parking-heading p {
+  color: #64748b;
+  font-size: 13px;
+}
+
+.parking-primary-btn {
+  background: #2563eb;
+  color: white;
+  border: none;
+  padding: 11px 16px;
+  border-radius: 7px;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.parking-primary-btn:hover {
+  background: #1d4ed8;
+}
+
+/* Summary */
+
+.parking-summary {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 16px;
+}
+
+.parking-summary-card {
+  background: white;
+  border: 1px solid #e2e8f0;
+  border-radius: 10px;
+  padding: 20px;
+}
+
+.parking-summary-card span {
+  display: block;
+  color: #64748b;
+  font-size: 12px;
+  margin-bottom: 10px;
+}
+
+.parking-summary-card strong {
+  font-size: 25px;
+}
+
+.available-text {
+  color: #16a34a;
+}
+
+.occupied-text {
+  color: #ea580c;
+}
+
+/* Main Card */
+
+.parking-card {
+  background: white;
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+  overflow: hidden;
+}
+
+/* Tabs */
+
+.parking-tabs {
+  display: flex;
+  gap: 25px;
+  padding: 0 24px;
+  border-bottom: 1px solid #e2e8f0;
+}
+
+.parking-tab {
+  background: none;
+  border: none;
+  padding: 18px 3px;
+  color: #64748b;
+  font-size: 13px;
+  cursor: pointer;
+  border-bottom: 3px solid transparent;
+}
+
+.parking-tab.selected {
+  color: #2563eb;
+  font-weight: 600;
+  border-bottom-color: #2563eb;
+}
+
+/* Toolbar */
+
+.parking-toolbar {
+  display: flex;
+  gap: 12px;
+  padding: 20px 24px;
+}
+
+.parking-toolbar input,
+.parking-toolbar select {
+  padding: 11px 13px;
+  border: 1px solid #cbd5e1;
+  border-radius: 7px;
+  font-size: 12px;
+  outline: none;
+  background: white;
+}
+
+.parking-toolbar input {
+  width: 100%;
+  max-width: 350px;
+}
+
+.parking-toolbar select {
+  min-width: 180px;
+}
+
+.parking-toolbar input:focus,
+.parking-toolbar select:focus {
+  border-color: #2563eb;
+}
+
+/* Table */
+
+.parking-table-wrapper {
+  width: 100%;
+  overflow-x: auto;
+}
+
+.parking-table {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: left;
+}
+
+.parking-table th {
+  background: #f8fafc;
+  color: #64748b;
+  font-size: 11px;
+  font-weight: 600;
+  padding: 15px 20px;
+  white-space: nowrap;
+}
+
+.parking-table td {
+  padding: 17px 20px;
+  border-bottom: 1px solid #f1f5f9;
+  font-size: 12px;
+  color: #475569;
+  white-space: nowrap;
+}
+
+.parking-table td strong {
+  color: #1e293b;
+}
+
+/* Status */
+
+.parking-status {
+  display: inline-block;
+  padding: 5px 10px;
+  border-radius: 20px;
+  font-size: 10px;
+  font-weight: 600;
+}
+
+.parking-status.active,
+.parking-status.available {
+  background: #dcfce7;
+  color: #15803d;
+}
+
+.parking-status.occupied {
+  background: #fee2e2;
+  color: #b91c1c;
+}
+
+.detection-label {
+  background: #ede9fe;
+  color: #6d28d9;
+  padding: 5px 9px;
+  border-radius: 6px;
+  font-size: 10px;
+  font-weight: 600;
+}
+
+/* Actions */
+
+.parking-actions {
+  display: flex;
+  gap: 8px;
+}
+
+.small-action-btn,
+.small-delete-btn {
+  padding: 7px 11px;
+  border-radius: 6px;
+  font-size: 10px;
+  cursor: pointer;
+  background: white;
+}
+
+.small-action-btn {
+  border: 1px solid #cbd5e1;
+  color: #475569;
+}
+
+.small-action-btn:hover {
+  background: #f1f5f9;
+}
+
+.small-delete-btn {
+  border: 1px solid #fecaca;
+  color: #dc2626;
+}
+
+.small-delete-btn:hover {
+  background: #fef2f2;
+}
+
+/* Empty State */
+
+.parking-empty {
+  padding: 40px;
+  text-align: center;
+  color: #94a3b8;
+  font-size: 13px;
+}
+
+/* Modal */
+
+.parking-modal-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(15, 23, 42, 0.5);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  z-index: 1000;
+}
+
+.parking-modal {
+  background: white;
+  width: 100%;
+  max-width: 450px;
+  border-radius: 12px;
+  padding: 28px;
+}
+
+.parking-modal h3 {
+  font-size: 20px;
+  margin-bottom: 7px;
+}
+
+.parking-modal p {
+  color: #64748b;
+  font-size: 12px;
+  margin-bottom: 22px;
+}
+
+.parking-modal label {
+  display: block;
+  font-size: 12px;
+  font-weight: 600;
+  margin-bottom: 8px;
+}
+
+.parking-modal input,
+.parking-modal select {
+  width: 100%;
+  padding: 11px;
+  border: 1px solid #cbd5e1;
+  border-radius: 7px;
+  margin-bottom: 18px;
+  outline: none;
+  background: white;
+}
+
+.parking-modal input:focus,
+.parking-modal select:focus {
+  border-color: #2563eb;
+}
+
+.parking-modal-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  margin-top: 5px;
+}
+
+.cancel-btn {
+  background: white;
+  border: 1px solid #cbd5e1;
+  color: #475569;
+  padding: 10px 15px;
+  border-radius: 7px;
+  cursor: pointer;
+  font-size: 12px;
+}
+
+/* Responsive */
+
+@media (max-width: 1000px) {
+  .parking-summary {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (max-width: 600px) {
+  .parking-heading {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .parking-summary {
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+
+  .parking-summary-card {
+    padding: 15px;
+  }
+
+  .parking-summary-card strong {
+    font-size: 21px;
+  }
+
+  .parking-tabs {
+    gap: 18px;
+    padding: 0 15px;
+  }
+
+  .parking-toolbar {
+    padding: 15px;
+    flex-direction: column;
+  }
+
+  .parking-toolbar input,
+  .parking-toolbar select {
+    width: 100%;
+    max-width: none;
+  }
+}
