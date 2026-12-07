@@ -1,5 +1,6 @@
 import argparse
 import json
+import tomllib
 from pathlib import Path
 
 import cv2
@@ -15,19 +16,33 @@ map_path = root / "configs" / "bays-second.json"
 
 def load_bays(map_path):
     bay_points = json.loads(map_path.read_text(encoding="utf-8"))
+    settings_path = map_path.with_suffix(".toml")
+    if settings_path.exists():
+        with settings_path.open("rb") as config:
+            settings = tomllib.load(config)
+        default = settings.get("default_coverage", 0.50)
+        overrides = settings.get("bay_coverage", {})
+        if set(overrides) - set(bay_points):
+            raise ValueError(f"Unknown bay ID in {settings_path}")
+    else:
+        # Preserve the thresholds used by the original camera maps.
+        default, overrides = 0.50, {"A02": 0.25}
     bays = {}
     for bay_id, corners in bay_points.items():
         polygon = np.array(corners, dtype=np.float32)
         area = cv2.contourArea(polygon)
         if area <= 0 or not cv2.isContourConvex(polygon):
             raise ValueError(f"Check the four corners of {bay_id} in {map_path.name}")
-        bays[bay_id] = (polygon, area)
+        minimum = overrides.get(bay_id, default)
+        if type(minimum) not in (int, float) or not 0 < minimum <= 1:
+            raise ValueError(f"Invalid coverage for {bay_id}: {minimum}")
+        bays[bay_id] = (polygon, area, minimum)
     if not bays:
         raise ValueError(f'No bays in {map_path}')
     return bays
 
 
-def find_occupied_bays(car_boxes, bays):
+def find_occupied_bays(car_boxes, bays, previously_occupied=()):
     occupied_bays = set()
 
     for x1, y1, x2, y2 in car_boxes:
@@ -40,17 +55,29 @@ def find_occupied_bays(car_boxes, bays):
         )
 
         best_bay = None
-        best_overlap = 0.0
-        for bay_id, (polygon, area) in bays.items():
-            if cv2.pointPolygonTest(polygon, anchor, False) < 0:
+        best_score = (False, 0.0)
+        for bay_id, (polygon, area, minimum_coverage) in bays.items():
+            centered = cv2.pointPolygonTest(polygon, anchor, False) >= 0
+            if not centered and bay_id not in previously_occupied:
                 continue
+            # For an already occupied bay, allow the car to manoeuvre while
+            # its central lower edge still crosses the bay at ground level.
+            if not centered:
+                radius = float(x2 - x1) / 4
+                strip = np.array([[anchor[0] - radius, anchor[1] - 0.5],
+                                  [anchor[0] + radius, anchor[1] - 0.5],
+                                  [anchor[0] + radius, anchor[1] + 0.5],
+                                  [anchor[0] - radius, anchor[1] + 0.5]], dtype=np.float32)
+                contact, _ = cv2.intersectConvexConvex(polygon, strip)
+                if contact <= 0:
+                    continue
 
             overlap, _ = cv2.intersectConvexConvex(polygon, car)
             coverage = overlap / area
-            minimum_coverage = 0.25 if bay_id == "A02" else 0.50
-            if coverage >= minimum_coverage and coverage > best_overlap:
+            score = (centered, coverage)
+            if coverage >= minimum_coverage and score > best_score:
                 best_bay = bay_id
-                best_overlap = coverage
+                best_score = score
 
         if best_bay is not None:
             occupied_bays.add(best_bay)
@@ -97,7 +124,7 @@ def process_video(video_path, bays, model):
                 for x1, y1, x2, y2 in car_boxes.astype(int):
                     cv2.rectangle(debug, (x1, y1), (x2, y2), (255, 0, 0), 2)
 
-                for bay_id, (polygon, area) in bays.items():
+                for bay_id, (polygon, area, minimum_coverage) in bays.items():
                     corners = polygon.astype(np.int32)
                     cv2.polylines(debug, [corners], True, (0, 255, 255), 3)
                     x, y = corners[0]
@@ -109,7 +136,8 @@ def process_video(video_path, bays, model):
                 if cv2.imwrite(str(output), debug):
                     print(f"Saved debug image: {output}")
 
-            occupied_bays = find_occupied_bays(car_boxes, bays)
+            previous = {key for key, tracker in filters.items() if tracker.stable}
+            occupied_bays = find_occupied_bays(car_boxes, bays, previous)
             for bay_id in bays:
                 occupied = bay_id in occupied_bays
                 tracker = filters[bay_id]
@@ -142,7 +170,7 @@ def main():
         if frame is None:
             parser.error(f"Could not read image {args.image}")
         height, width = frame.shape[:2]
-        for bay_id, (polygon, _) in bays.items():
+        for bay_id, (polygon, _, _) in bays.items():
             if (polygon < 0).any() or (polygon >= (width, height)).any():
                 parser.error(f"{bay_id} coordinates are outside the image. Use its matching bay map and resolution.")
         model = YOLO(str(root / "yolov8n.pt"))
