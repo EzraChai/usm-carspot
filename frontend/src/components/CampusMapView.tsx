@@ -1,6 +1,6 @@
-import { useState, useEffect, useRef } from 'react';
-import { MapContainer, TileLayer, Marker, useMap } from 'react-leaflet';
-import L from 'leaflet';
+import { useState, useEffect, useRef } from "react";
+import { MapContainer, TileLayer, Marker, useMap } from "react-leaflet";
+import L from "leaflet";
 import {
   Search,
   ChevronRight,
@@ -10,9 +10,9 @@ import {
   Minus,
   LocateFixed,
   Accessibility,
-} from 'lucide-react';
-import { USM_CENTER, USM_BOUNDS } from '../data/mockParkingData';
-import type { ParkingLot } from '../data/mockParkingData';
+} from "lucide-react";
+import { USM_CENTER, USM_BOUNDS } from "../data/mockParkingData";
+import type { ParkingLot } from "../data/mockParkingData";
 
 interface CampusMapViewProps {
   lots: ParkingLot[];
@@ -28,13 +28,13 @@ function getLotStats(lot: ParkingLot) {
 
 function createLotMarkerIcon(lot: ParkingLot, isSelected: boolean): L.DivIcon {
   const { total, available } = getLotStats(lot);
-  const pillText = available === 0 ? 'Full' : `${available} free`;
+  const pillText = available === 0 ? "Full" : `${available} free`;
 
   const pillClasses = isSelected
-    ? 'bg-[#0B6E4F] text-white border-[#09583F] shadow-md'
-    : 'bg-white text-slate-800 border-slate-300 shadow-md hover:border-slate-400';
+    ? "bg-[#0B6E4F] text-white border-[#09583F] shadow-md"
+    : "bg-white text-slate-800 border-slate-300 shadow-md hover:border-slate-400";
 
-  const pointerColor = isSelected ? 'border-t-[#0B6E4F]' : 'border-t-white';
+  const pointerColor = isSelected ? "border-t-[#0B6E4F]" : "border-t-white";
 
   const calloutHtml = isSelected
     ? `
@@ -49,17 +49,17 @@ function createLotMarkerIcon(lot: ParkingLot, isSelected: boolean): L.DivIcon {
         </div>
       </div>
     `
-    : '';
+    : "";
 
   return L.divIcon({
-    className: 'carspot-marker-wrapper',
+    className: "carspot-marker-wrapper",
     html: `
       <div class="flex flex-col items-center -translate-x-1/2 -translate-y-full select-none">
         ${calloutHtml}
         <div class="relative flex items-center gap-1.5 px-3 py-1 rounded-full border text-xs font-semibold whitespace-nowrap transition-all ${pillClasses}">
-          <span class="${isSelected ? 'font-bold' : 'font-bold text-slate-900'}">${lot.id}</span>
-          <span class="${isSelected ? 'opacity-50' : 'text-slate-300'}">|</span>
-          <span class="${isSelected ? 'font-medium' : 'font-medium text-slate-700'}">${pillText}</span>
+          <span class="${isSelected ? "font-bold" : "font-bold text-slate-900"}">${lot.id}</span>
+          <span class="${isSelected ? "opacity-50" : "text-slate-300"}">|</span>
+          <span class="${isSelected ? "font-medium" : "font-medium text-slate-700"}">${pillText}</span>
           <div class="w-0 h-0 border-l-[5px] border-l-transparent border-r-[5px] border-r-transparent border-t-[6px] ${pointerColor} absolute -bottom-[6px] left-1/2 -translate-x-1/2"></div>
         </div>
       </div>
@@ -126,28 +126,31 @@ function MapControls({
   );
 }
 
-export default function CampusMapView({ lots, onSelectLot }: CampusMapViewProps) {
-  const [searchQuery, setSearchQuery] = useState('');
-  const [activeLotId, setActiveLotId] = useState<string>(lots[0]?.id || 'PA');
+export default function CampusMapView({
+  lots,
+  onSelectLot,
+}: CampusMapViewProps) {
+  const [searchQuery, setSearchQuery] = useState("");
+  const [activeLotId, setActiveLotId] = useState<string>(lots[0]?.id || "PA");
   const [shouldFly, setShouldFly] = useState(false);
   const searchInputRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
-      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
         e.preventDefault();
         searchInputRef.current?.focus();
       }
     };
-    window.addEventListener('keydown', handleKeyDown);
-    return () => window.removeEventListener('keydown', handleKeyDown);
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
   }, []);
 
   const filteredLots = lots.filter(
     (lot) =>
       lot.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
       lot.zone.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      lot.code.toLowerCase() === searchQuery.toLowerCase()
+      lot.code.toLowerCase() === searchQuery.toLowerCase(),
   );
 
   const activeLot = lots.find((l) => l.id === activeLotId);
@@ -190,8 +193,8 @@ export default function CampusMapView({ lots, onSelectLot }: CampusMapViewProps)
                 }}
                 className={`p-3.5 rounded-2xl bg-white transition-all cursor-pointer ${
                   isSelected
-                    ? 'border-[1.5px] border-[#0B6E4F] shadow-xs'
-                    : 'border border-slate-200/90 hover:border-slate-300'
+                    ? "border-[1.5px] border-[#0B6E4F] shadow-xs"
+                    : "border border-slate-200/90 hover:border-slate-300"
                 }`}
               >
                 <div className="flex items-center justify-between gap-2.5">
@@ -199,8 +202,8 @@ export default function CampusMapView({ lots, onSelectLot }: CampusMapViewProps)
                     <div
                       className={`w-8 h-8 rounded-lg font-bold text-xs flex items-center justify-center shrink-0 transition-colors ${
                         isSelected
-                          ? 'bg-[#0B6E4F] text-white'
-                          : 'bg-slate-100 text-slate-700'
+                          ? "bg-[#0B6E4F] text-white"
+                          : "bg-slate-100 text-slate-700"
                       }`}
                     >
                       {lot.code}
@@ -258,7 +261,8 @@ export default function CampusMapView({ lots, onSelectLot }: CampusMapViewProps)
         <div className="p-3.5 rounded-2xl bg-white border border-slate-200/80 flex items-start gap-2.5 text-[11px] text-slate-500 leading-relaxed">
           <Accessibility className="w-4 h-4 text-slate-400 shrink-0 mt-0.5" />
           <span>
-            General, reserved and OKU bays are shown in each area&apos;s slot view.
+            General, reserved and OKU bays are shown in each area&apos;s slot
+            view.
           </span>
         </div>
       </div>
@@ -279,7 +283,10 @@ export default function CampusMapView({ lots, onSelectLot }: CampusMapViewProps)
           zoomControl={false}
           attributionControl={false}
         >
-          <TileLayer url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png" />
+          <TileLayer
+            url="https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png?key=cb1_5mqh_1_02f78607a1e91b9de03b7817"
+            subdomains="abcd"
+          />
 
           {shouldFly && <FlyToSelectedLot lot={activeLot} />}
 
@@ -312,7 +319,7 @@ export default function CampusMapView({ lots, onSelectLot }: CampusMapViewProps)
         </MapContainer>
 
         <div className="absolute bottom-3.5 left-3.5 z-[500] bg-white/95 backdrop-blur-xs px-2.5 py-1 rounded-lg border border-slate-200 shadow-xs text-[10px] text-slate-600">
-          ©{' '}
+          ©{" "}
           <a
             href="https://www.openstreetmap.org/copyright"
             target="_blank"
@@ -320,8 +327,17 @@ export default function CampusMapView({ lots, onSelectLot }: CampusMapViewProps)
             className="underline hover:text-slate-900"
           >
             OpenStreetMap
-          </a>{' '}
-          contributors · USM Main Campus
+          </a>{" "}
+          contributors ·{" "}
+          <a
+            href="https://carto.com/attributions"
+            target="_blank"
+            rel="noreferrer"
+            className="underline hover:text-slate-900"
+          >
+            CARTO
+          </a>{" "}
+          · USM Main Campus
         </div>
 
         <div className="absolute bottom-3.5 right-3.5 z-[500] bg-white/90 px-2 py-1 rounded-lg border border-slate-200 flex flex-col items-center text-[10px] font-bold text-slate-700 select-none">

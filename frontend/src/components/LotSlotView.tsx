@@ -1,3 +1,4 @@
+import { Link } from 'react-router-dom';
 import {
   ArrowLeft,
   Car,
@@ -9,10 +10,9 @@ import type { BayType, ParkingBay, ParkingLot } from '../data/mockParkingData';
 
 interface LotSlotViewProps {
   lot: ParkingLot;
-  onBack: () => void;
 }
 
-export default function LotSlotView({ lot, onBack }: LotSlotViewProps) {
+export default function LotSlotView({ lot }: LotSlotViewProps) {
   const total = lot.bays.length;
   const occupied = lot.bays.filter((b) => b.isOccupied).length;
   const available = total - occupied;
@@ -67,13 +67,12 @@ export default function LotSlotView({ lot, onBack }: LotSlotViewProps) {
   return (
     <div className="space-y-5">
       <div>
-        <button
-          type="button"
-          onClick={onBack}
+        <Link
+          to="/"
           className="text-xs font-medium text-[#0B6E4F] hover:underline flex items-center gap-1 mb-1"
         >
           <ArrowLeft className="w-3.5 h-3.5" /> Back to campus map
-        </button>
+        </Link>
         <h2 className="text-2xl font-bold text-slate-900">{lot.name}</h2>
         <p className="text-xs text-slate-500">{lot.zone} · USM Main Campus</p>
       </div>
