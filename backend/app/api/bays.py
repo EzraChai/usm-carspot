@@ -31,7 +31,7 @@ def _get_monitor_or_error(location_id: int):
     if not location.video.is_file():
         raise HTTPException(status_code=404, detail=f"Video not found: {location.video}")
     try:
-        return location, get_monitor(location.video, location.map_name)
+        return location, get_monitor(location.video, location.map_name, location.zone_name)
     except FileNotFoundError as exc:
         raise HTTPException(status_code=404, detail=str(exc)) from exc
     except ValueError as exc:
