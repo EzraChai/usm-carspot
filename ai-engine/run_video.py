@@ -11,7 +11,7 @@ from occupancy_filter import OccupancyFilter
 
 
 root = Path(__file__).resolve().parent
-video_path = root / "data" / "indah kembara" / "VID20261206104448.mp4"
+video_path = root / "data" / "indah kembara" / "video_2026-12-03_23-56-47.mp4"
 map_path = root / "configs" / "bays-second.json"
 
 def load_bays(map_path):
