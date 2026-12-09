@@ -1,6 +1,8 @@
+import sys
 from contextlib import asynccontextmanager
 
 from fastapi import FastAPI
+from fastapi.middleware.cors import CORSMiddleware
 from sqlalchemy import text
 
 from app.api.zones import router as zones_router
@@ -11,14 +13,21 @@ from app.api.violations import router as violations_router
 
 from app.database import engine
 from app.rate_limit import RateLimitMiddleware
-
+from app.services import persistence
 from app.services.scheduler import start_scheduler, stop_scheduler
 from app.services.scheduler import get_scheduler_status
 
-from fastapi.middleware.cors import CORSMiddleware
 
 @asynccontextmanager
-async def lifespan(app: FastAPI):
+async def lifespan(_app: FastAPI):
+    # Create missing tables (locations, bay states, transition history,
+    # camera alignment). A database outage must not stop the API - the
+    # monitor degrades to memory-only serving until the database returns.
+    try:
+        persistence.init_db(engine)
+    except Exception as exc:  # pragma: no cover - environment-dependent
+        print(f"database init failed: {exc}", file=sys.stderr)
+
     start_scheduler()
 
     try:
@@ -26,10 +35,11 @@ async def lifespan(app: FastAPI):
     finally:
         stop_scheduler()
 
+
 app = FastAPI(
     title="USM CarSpot API",
     version="0.1.0",
-    lifespan=lifespan
+    lifespan=lifespan,
 )
 
 app.add_middleware(RateLimitMiddleware)
@@ -50,19 +60,23 @@ app.include_router(parking_bays_router)
 app.include_router(analytics_router)
 app.include_router(violations_router)
 
+
 @app.get("/health")
 def health():
     return {"status": "ok"}
 
+
 @app.get("/health/database")
 def database_health():
     with engine.connect() as connection:
-        result = connection.execute(text("SELECT NOW()"))
+        # CURRENT_TIMESTAMP works on both PostgreSQL and SQLite.
+        result = connection.execute(text("SELECT CURRENT_TIMESTAMP"))
 
         return {
             "database": "connected",
             "server_time": str(result.scalar())
         }
+
 
 @app.get("/health/scheduler")
 def scheduler_health():

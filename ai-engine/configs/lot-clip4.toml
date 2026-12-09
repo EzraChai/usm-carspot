@@ -1,0 +1,36 @@
+default_coverage = 0.30
+
+# Ground-contact anchor at 95% of the bounding-box height (default is 90%).
+# Measured on VID20261207124252.mp4: identical converged bay states with the
+# frame-to-frame flip rate roughly halved (0.84 vs 1.31 flips/frame).
+anchor_height = 0.95
+
+# Manoeuvring grace: a bay stays eligible for the loose strip match for this
+# many samples after its last raw occupancy (2 samples/second).
+grace_samples = 6
+
+# Coverage floor for anchor-centred matches (default: absent = use the full
+# bay coverage threshold). Ground-truth evaluation on 8 labelled frames showed
+# the full threshold (0.30) rejected correctly anchored cars in far, partially
+# occluded bays: F1 0.796 -> 0.944 with this floor, false positives unchanged
+# at zero.
+centered_coverage = 0.05
+
+# Bays that are permanently ambiguous from this camera (lorry, foliage,
+# ambiguous ground lines): reported as "unknown" rather than empty/occupied.
+# Same set as lot_status.py's MASKED constant.
+masked_bays = [
+  "B05", "B06", "B07",
+  "L04", "L05", "L06", "L07", "L08", "L09",
+]
+
+# Per-bay confidence floors (iteration 4). Every remaining detection-threshold
+# false negative sat in the far L-row with conf 0.15-0.24 and correct box
+# geometry. With 0.20 for these bays (all others keep the global 0.25):
+# dev F1 0.944 -> 0.957, fresh holdout F1 0.944 -> 0.957, zero false
+# positives on both. Inference runs at the lowest floor so the matcher sees
+# the sub-threshold detections.
+[bay_confidence]
+L07 = 0.20
+L08 = 0.20
+L09 = 0.20
