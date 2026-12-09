@@ -8,3 +8,6 @@ dist/
 *.pt
 .pytest_cache/
 .ruff_cache/
+
+videos/
+outputs/
