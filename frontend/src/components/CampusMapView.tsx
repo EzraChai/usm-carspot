@@ -22,13 +22,19 @@ interface CampusMapViewProps {
 function getLotStats(lot: ParkingLot) {
   const total = lot.bays.length;
   const occupied = lot.bays.filter((b) => b.isOccupied).length;
-  const available = total - occupied;
-  return { total, occupied, available };
+  // "Unknown" bays (obstructed camera view) are never counted as available.
+  const known = lot.bays.filter((b) => b.status !== "unknown");
+  const available = known.filter((b) => !b.isOccupied).length;
+  const unknown = total - known.length;
+  return { total, occupied, available, unknown };
 }
 
 function createLotMarkerIcon(lot: ParkingLot, isSelected: boolean): L.DivIcon {
-  const { total, available } = getLotStats(lot);
-  const pillText = available === 0 ? "Full" : `${available} free`;
+  const { total, available, unknown } = getLotStats(lot);
+  const pillText =
+    available === 0
+      ? "Full"
+      : `${available} free${unknown > 0 ? " · " + unknown + "?" : ""}`;
 
   const pillClasses = isSelected
     ? "bg-[#0B6E4F] text-white border-[#09583F] shadow-md"
@@ -38,16 +44,17 @@ function createLotMarkerIcon(lot: ParkingLot, isSelected: boolean): L.DivIcon {
 
   const calloutHtml = isSelected
     ? `
+    <a href="/lots/${lot.id}" class="no-underline">
       <div class="mb-2 bg-white rounded-xl shadow-lg border border-slate-200 px-3.5 py-2.5 text-left min-w-[215px] pointer-events-auto">
         <div class="font-bold text-slate-900 text-xs leading-snug">
           ${lot.code} · ${lot.name}
         </div>
         <div class="text-[11px] text-slate-500 mt-0.5 flex items-center gap-1.5">
           <span>${available} of ${total} bays available</span>
-          <span>·</span>
-          <span class="text-[#0B6E4F] font-semibold hover:underline">View slots →</span>
+          <span class="text-[#0B6E4F] font-semibold">View slots →</span>
         </div>
       </div>
+      </a>
     `
     : "";
 
@@ -180,7 +187,7 @@ export default function CampusMapView({
 
         <div className="space-y-2.5 max-h-[430px] overflow-y-auto pr-0.5">
           {filteredLots.map((lot) => {
-            const { total, occupied, available } = getLotStats(lot);
+            const { total, occupied, available, unknown } = getLotStats(lot);
             const isSelected = activeLotId === lot.id;
             const fillPercent = total > 0 ? (available / total) * 100 : 0;
 
@@ -243,7 +250,10 @@ export default function CampusMapView({
                       View parking slots <ArrowRight className="w-3 h-3" />
                     </button>
                   ) : (
-                    <span className="text-slate-400">{occupied} occupied</span>
+                    <span className="text-slate-400">
+                      {occupied} occupied
+                      {unknown > 0 ? ` · ${unknown} unknown` : ""}
+                    </span>
                   )}
                 </div>
 

@@ -48,10 +48,14 @@ async def bay_status(location_id: int):
     location, monitor = _get_monitor_or_error(location_id)
     monitor.ensure_started()
 
+    # Wait for the *active* bays to confirm their initial state. Masked bays
+    # stay "unknown" by design, so including them would make every request
+    # wait out the full timeout.
+    active_bays = [bay for bay in monitor.filters if bay not in monitor.masked_bays]
     deadline = time.monotonic() + STATUS_WAIT_TIMEOUT
     while time.monotonic() < deadline:
         if monitor.finished or all(
-            tracker.stable is not None for tracker in monitor.filters.values()
+            monitor.filters[bay].stable is not None for bay in active_bays
         ):
             break
         await asyncio.sleep(0.25)

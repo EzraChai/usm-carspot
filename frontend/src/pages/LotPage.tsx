@@ -9,7 +9,12 @@ interface LotPageProps {
 export default function LotPage({ lots }: LotPageProps) {
   const { lotId } = useParams();
 
-  const lot = lots.find((l) => l.id === lotId);
+  // Resolve by the stable UI id first, then by the numeric backend id, so
+  // URLs opened on sample data ("/lots/PA") and URLs from the live feed
+  // ("/lots/1") both find their lot.
+  const lot = lots.find(
+    (l) => l.id === lotId || (l.backendId !== undefined && String(l.backendId) === lotId)
+  );
 
   if (!lot) {
     return (

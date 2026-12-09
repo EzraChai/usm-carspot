@@ -1,9 +1,13 @@
 export type BayType = 'general' | 'reserved' | 'oku';
+/** Live occupancy status from the backend; sample data has no status. */
+export type BayStatus = 'occupied' | 'empty' | 'unknown';
 
 export interface ParkingBay {
   id: string;
   type: BayType;
   isOccupied: boolean;
+  /** Backend status when this bay comes from the live feed. */
+  status?: BayStatus;
 }
 
 export interface ParkingLot {
@@ -13,6 +17,8 @@ export interface ParkingLot {
   zone: string;
   coords: [number, number];
   bays: ParkingBay[];
+  /** Numeric backend location id, when this lot is backed by the live API. */
+  backendId?: number;
 }
 
 export const USM_CENTER: [number, number] = [5.3565, 100.3010];

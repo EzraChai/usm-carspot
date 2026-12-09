@@ -11,12 +11,14 @@ from drift_check import AlignmentMonitor
 from occupancy_filter import OccupancyFilter, RecentOccupancy
 from run_video import (find_occupied_bays, inference_confidence, load_anchor_height,
                        load_bay_confidence, load_bays, load_centered_coverage,
-                       load_grace_samples, load_model)
+                       load_grace_samples, load_masked_bays, load_model)
 
 ROOT = Path(__file__).resolve().parent
 MAP = ROOT / "configs" / "lot-clip4.json"
-# Clip-specific visibility exclusions: lorry, foliage, or ambiguous ground boundaries.
-MASKED = {"B05", "B06", "B07", "L04", "L05", "L06", "L07", "L08", "L09"}
+# Permanently ambiguous bays for this camera ("unknown", never empty/occupied).
+# Read from the map's TOML `masked_bays` so the CLI and the backend share one
+# source of truth; currently L07/L08/L09 (see configs/lot-clip4.toml).
+MASKED = load_masked_bays(MAP)
 
 
 def snapshot(filters):

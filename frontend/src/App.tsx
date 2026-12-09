@@ -1,12 +1,12 @@
 import { Link, NavLink, Route, Routes } from "react-router-dom";
-import { GraduationCap, HelpCircle, Info } from "lucide-react";
+import { GraduationCap, HelpCircle, Info, Loader2 } from "lucide-react";
 import { useParkingFeed } from "./hooks/useParkingFeed";
 import FindParkingPage from "./pages/FindParkingPage";
 import ParkingGuidePage from "./pages/ParkingGuidePage";
 import LotPage from "./pages/LotPage";
 
 export default function App() {
-  const { lots, secondsAgo, isStale, connectionMode } = useParkingFeed();
+  const { lots, secondsAgo, isStale, connectionMode, loading } = useParkingFeed();
 
   return (
     <div className="min-h-screen flex flex-col bg-[#F7F8F6] text-slate-900">
@@ -69,40 +69,54 @@ export default function App() {
       </header>
 
       <main className="flex-1 max-w-[1380px] w-full mx-auto px-4 sm:px-8 py-6">
-        <Routes>
-          <Route
-            path="/"
-            element={
-              <FindParkingPage
-                lots={lots}
-                secondsAgo={secondsAgo}
-                isStale={isStale}
-                connectionMode={connectionMode}
-              />
-            }
-          />
-          <Route path="/parking-guide" element={<ParkingGuidePage />} />
-          <Route path="/lots/:lotId" element={<LotPage lots={lots} />} />
-          <Route
-            path="*"
-            element={
-              <div className="max-w-2xl mx-auto bg-white rounded-2xl border border-slate-200/90 p-6 text-center space-y-3">
-                <h2 className="text-lg font-bold text-slate-900">
-                  Page not found
-                </h2>
-                <p className="text-xs text-slate-600">
-                  The page you are looking for does not exist.
-                </p>
-                <Link
-                  to="/"
-                  className="inline-block text-xs font-semibold text-[#0B6E4F] hover:underline"
-                >
-                  Back to campus map
-                </Link>
-              </div>
-            }
-          />
-        </Routes>
+        {loading ? (
+          <div className="flex flex-col items-center justify-center gap-4 py-24 text-center">
+            <Loader2 className="w-8 h-8 text-[#0B6E4F] animate-spin" />
+            <div>
+              <p className="text-sm font-semibold text-slate-900">
+                Connecting to the live parking feed…
+              </p>
+              <p className="text-xs text-slate-500 mt-1">
+                Loading parking areas and current bay occupancy
+              </p>
+            </div>
+          </div>
+        ) : (
+          <Routes>
+            <Route
+              path="/"
+              element={
+                <FindParkingPage
+                  lots={lots}
+                  secondsAgo={secondsAgo}
+                  isStale={isStale}
+                  connectionMode={connectionMode}
+                />
+              }
+            />
+            <Route path="/parking-guide" element={<ParkingGuidePage />} />
+            <Route path="/lots/:lotId" element={<LotPage lots={lots} />} />
+            <Route
+              path="*"
+              element={
+                <div className="max-w-2xl mx-auto bg-white rounded-2xl border border-slate-200/90 p-6 text-center space-y-3">
+                  <h2 className="text-lg font-bold text-slate-900">
+                    Page not found
+                  </h2>
+                  <p className="text-xs text-slate-600">
+                    The page you are looking for does not exist.
+                  </p>
+                  <Link
+                    to="/"
+                    className="inline-block text-xs font-semibold text-[#0B6E4F] hover:underline"
+                  >
+                    Back to campus map
+                  </Link>
+                </div>
+              }
+            />
+          </Routes>
+        )}
       </main>
 
       <footer className="border-t border-slate-200/70 px-4 sm:px-8 py-3 text-[10px] text-slate-400">

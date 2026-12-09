@@ -16,13 +16,13 @@ grace_samples = 6
 # at zero.
 centered_coverage = 0.05
 
-# Bays that are permanently ambiguous from this camera (lorry, foliage,
-# ambiguous ground lines): reported as "unknown" rather than empty/occupied.
-# Same set as lot_status.py's MASKED constant.
-masked_bays = [
-  "B05", "B06", "B07",
-  "L04", "L05", "L06", "L07", "L08", "L09",
-]
+# Bays that are permanently ambiguous from this camera: reported as
+# "unknown" rather than empty/occupied. Iteration-2 masking was revisited
+# after the matcher improvements (centered_coverage, far-row confidence
+# floors): B05/B06/B07/L04/L05/L06 measured recall 1.00 with zero false
+# positives on the 20-frame holdout, so they are unmasked. L07/L08/L09 stay
+# masked - recall 0.55/0.75/0.10 would report free bays that are taken.
+masked_bays = ["L07", "L08", "L09"]
 
 # Per-bay confidence floors (iteration 4). Every remaining detection-threshold
 # false negative sat in the far L-row with conf 0.15-0.24 and correct box
