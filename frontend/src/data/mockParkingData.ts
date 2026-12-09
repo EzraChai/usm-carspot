@@ -55,7 +55,7 @@ export const INITIAL_LOTS: ParkingLot[] = [
     code: 'A',
     name: 'Indah Kembara',
     zone: 'Academic zone',
-    coords: [5.3582, 100.2952],
+    coords: [5.35544, 100.29550],
     bays: makeBays(
       'A',
       24,
