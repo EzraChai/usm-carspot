@@ -2,8 +2,8 @@
 @import "tailwindcss";
 
 body {
-  background-color: #F7F8F6;
-  color: #181C19;
+  background-color: #F5F8FF;
+  color: #172033;
   font-family: 'Inter', system-ui, -apple-system, sans-serif;
 }
 
@@ -11,7 +11,7 @@ body {
   width: 100%;
   height: 100%;
   z-index: 0;
-  background-color: #E9ECEF;
+  background-color: #EAF1FA;
 }
 
 .carspot-marker-wrapper {

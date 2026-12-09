@@ -31,10 +31,10 @@ function createLotMarkerIcon(lot: ParkingLot, isSelected: boolean): L.DivIcon {
   const pillText = available === 0 ? 'Full' : `${available} free`;
 
   const pillClasses = isSelected
-    ? 'bg-[#0B6E4F] text-white border-[#09583F] shadow-md'
+    ? 'bg-[#2563EB] text-white border-[#1D4ED8] shadow-md'
     : 'bg-white text-slate-800 border-slate-300 shadow-md hover:border-slate-400';
 
-  const pointerColor = isSelected ? 'border-t-[#0B6E4F]' : 'border-t-white';
+  const pointerColor = isSelected ? 'border-t-[#2563EB]' : 'border-t-white';
 
   const calloutHtml = isSelected
     ? `
@@ -45,7 +45,7 @@ function createLotMarkerIcon(lot: ParkingLot, isSelected: boolean): L.DivIcon {
         <div class="text-[11px] text-slate-500 mt-0.5 flex items-center gap-1.5">
           <span>${available} of ${total} bays available</span>
           <span>·</span>
-          <span class="text-[#0B6E4F] font-semibold hover:underline">View slots →</span>
+          <span class="text-[#2563EB] font-semibold hover:underline">View slots →</span>
         </div>
       </div>
     `
@@ -163,7 +163,7 @@ export default function CampusMapView({ lots, onSelectLot }: CampusMapViewProps)
             placeholder="Search parking areas"
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            className="w-full pl-9 pr-14 py-2.5 bg-white border border-slate-200/90 rounded-xl text-xs text-slate-800 placeholder:text-slate-400 focus:outline-none focus:border-[#0B6E4F] focus:ring-1 focus:ring-[#0B6E4F] transition"
+            className="w-full pl-9 pr-14 py-2.5 bg-white border border-slate-200/90 rounded-xl text-xs text-slate-800 placeholder:text-slate-400 focus:outline-none focus:border-[#2563EB] focus:ring-1 focus:ring-[#2563EB] transition"
           />
           <kbd className="absolute right-3 top-1/2 -translate-y-1/2 text-[10px] font-medium text-slate-400 bg-slate-100 px-1.5 py-0.5 rounded border border-slate-200/80">
             ⌘ K
@@ -190,7 +190,7 @@ export default function CampusMapView({ lots, onSelectLot }: CampusMapViewProps)
                 }}
                 className={`p-3.5 rounded-2xl bg-white transition-all cursor-pointer ${
                   isSelected
-                    ? 'border-[1.5px] border-[#0B6E4F] shadow-xs'
+                    ? 'border-[1.5px] border-[#2563EB] shadow-xs'
                     : 'border border-slate-200/90 hover:border-slate-300'
                 }`}
               >
@@ -199,7 +199,7 @@ export default function CampusMapView({ lots, onSelectLot }: CampusMapViewProps)
                     <div
                       className={`w-8 h-8 rounded-lg font-bold text-xs flex items-center justify-center shrink-0 transition-colors ${
                         isSelected
-                          ? 'bg-[#0B6E4F] text-white'
+                          ? 'bg-[#2563EB] text-white'
                           : 'bg-slate-100 text-slate-700'
                       }`}
                     >
@@ -223,7 +223,7 @@ export default function CampusMapView({ lots, onSelectLot }: CampusMapViewProps)
                       Full · 0 available
                     </span>
                   ) : (
-                    <span className="font-semibold text-[#0B6E4F]">
+                    <span className="font-semibold text-[#2563EB]">
                       {available} available
                     </span>
                   )}
@@ -235,7 +235,7 @@ export default function CampusMapView({ lots, onSelectLot }: CampusMapViewProps)
                         e.stopPropagation();
                         onSelectLot(lot.id);
                       }}
-                      className="font-semibold text-[#0B6E4F] hover:underline inline-flex items-center gap-1"
+                      className="font-semibold text-[#2563EB] hover:underline inline-flex items-center gap-1"
                     >
                       View parking slots <ArrowRight className="w-3 h-3" />
                     </button>
@@ -246,7 +246,7 @@ export default function CampusMapView({ lots, onSelectLot }: CampusMapViewProps)
 
                 <div className="w-full h-1 bg-slate-100 rounded-full overflow-hidden mt-2">
                   <div
-                    className="h-full bg-[#0B6E4F] rounded-full transition-all duration-300"
+                    className="h-full bg-[#2563EB] rounded-full transition-all duration-300"
                     style={{ width: `${fillPercent}%` }}
                   />
                 </div>
@@ -265,7 +265,7 @@ export default function CampusMapView({ lots, onSelectLot }: CampusMapViewProps)
 
       <div className="lg:col-span-8 xl:col-span-9 h-[560px] lg:h-[600px] rounded-2xl overflow-hidden border border-slate-200/90 relative shadow-xs">
         <div className="absolute top-3.5 left-3.5 z-[500] bg-white/95 backdrop-blur-xs px-3 py-1.5 rounded-xl border border-slate-200 shadow-sm flex items-center gap-2 text-xs font-medium text-slate-700">
-          <MapIcon className="w-3.5 h-3.5 text-[#0B6E4F]" />
+          <MapIcon className="w-3.5 h-3.5 text-[#2563EB]" />
           <span>USM campus map</span>
         </div>
 

@@ -25,7 +25,7 @@ export default function App() {
   const selectedLot = lots.find((l) => l.id === selectedLotId);
 
   return (
-    <div className="min-h-screen flex flex-col bg-[#F7F8F6] text-slate-900">
+    <div className="min-h-screen flex flex-col bg-[#F5F8FF] text-slate-900">
       <header className="bg-white border-b border-slate-200/80 px-4 sm:px-8">
         <div className="max-w-[1380px] mx-auto h-14 flex items-center justify-between gap-4">
           <div className="flex items-center gap-4">
@@ -37,7 +37,7 @@ export default function App() {
               }}
               className="flex items-center gap-2.5 text-left"
             >
-              <div className="w-7 h-7 rounded-lg bg-[#0B6E4F] text-white font-bold text-sm flex items-center justify-center">
+              <div className="w-7 h-7 rounded-lg bg-[#2563EB] text-white font-bold text-sm flex items-center justify-center">
                 P
               </div>
               <span className="font-bold text-base tracking-tight text-slate-900">
@@ -61,7 +61,7 @@ export default function App() {
               }}
               className={`h-full flex items-center border-b-2 transition ${
                 activeTab === 'find'
-                  ? 'border-[#0B6E4F] text-[#0B6E4F] font-semibold'
+                  ? 'border-[#2563EB] text-[#2563EB] font-semibold'
                   : 'border-transparent text-slate-500 hover:text-slate-800'
               }`}
             >
@@ -72,7 +72,7 @@ export default function App() {
               onClick={() => setActiveTab('guide')}
               className={`h-full flex items-center border-b-2 transition ${
                 activeTab === 'guide'
-                  ? 'border-[#0B6E4F] text-[#0B6E4F] font-semibold'
+                  ? 'border-[#2563EB] text-[#2563EB] font-semibold'
                   : 'border-transparent text-slate-500 hover:text-slate-800'
               }`}
             >
@@ -89,7 +89,7 @@ export default function App() {
               <HelpCircle className="w-3.5 h-3.5" />
               <span>Help</span>
             </button>
-            <div className="w-7 h-7 rounded-full bg-[#E6F3EE] text-[#0B6E4F] font-semibold text-[11px] flex items-center justify-center">
+            <div className="w-7 h-7 rounded-full bg-[#EFF6FF] text-[#2563EB] font-semibold text-[11px] flex items-center justify-center">
               NA
             </div>
           </div>
@@ -106,8 +106,8 @@ export default function App() {
               zone to reduce queuing and search time.
             </p>
             <div className="grid sm:grid-cols-3 gap-3 pt-2 text-xs">
-              <div className="p-3.5 rounded-xl bg-emerald-50/70 border border-emerald-200/80">
-                <p className="font-bold text-[#0B6E4F]">General Bays</p>
+              <div className="p-3.5 rounded-xl bg-blue-50/70 border border-blue-200/80">
+                <p className="font-bold text-[#2563EB]">General Bays</p>
                 <p className="text-slate-600 mt-1">
                   Open to vehicles displaying a valid USM student or visitor sticker.
                 </p>
@@ -132,7 +132,7 @@ export default function App() {
           <>
             <div className="flex flex-wrap items-end justify-between gap-4 mb-5">
               <div>
-                <p className="text-[10px] font-bold uppercase tracking-widest text-[#0B6E4F]">
+                <p className="text-[10px] font-bold uppercase tracking-widest text-[#2563EB]">
                   PARK SMART. ARRIVE EASY.
                 </p>
                 <h1 className="text-2xl font-bold text-slate-900 tracking-tight mt-0.5">
@@ -145,7 +145,7 @@ export default function App() {
 
               <div className="flex items-center gap-4">
                 <div className="text-right">
-                  <div className="text-2xl font-bold text-[#0B6E4F] leading-none">
+                  <div className="text-2xl font-bold text-[#2563EB] leading-none">
                     {availableBays}{' '}
                     <span className="text-sm font-normal text-slate-400">
                       / {totalBays}
@@ -161,7 +161,7 @@ export default function App() {
                     className={`px-2.5 py-1 rounded-md border text-[11px] font-medium flex items-center gap-1.5 ${
                       isStale
                         ? 'bg-amber-50 border-amber-200 text-amber-800'
-                        : 'bg-emerald-50 border-emerald-200 text-[#0B6E4F]'
+                        : 'bg-blue-50 border-blue-200 text-[#2563EB]'
                     }`}
                   >
                     {isStale ? (

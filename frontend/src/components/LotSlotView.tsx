@@ -38,21 +38,21 @@ export default function LotSlotView({ lot, onBack }: LotSlotViewProps) {
         key={bay.id}
         className={`p-2.5 rounded-xl border text-center transition-all ${
           isFree
-            ? 'bg-white border-[#0B6E4F] shadow-xs'
+            ? 'bg-white border-[#2563EB] shadow-xs'
             : 'bg-slate-100 border-slate-200 opacity-75'
         }`}
       >
         <div className="text-xs font-bold text-slate-800">{bay.id}</div>
         <div className="my-2 flex justify-center">
           {isFree ? (
-            <CheckCircle2 className="w-5 h-5 text-[#0B6E4F]" />
+            <CheckCircle2 className="w-5 h-5 text-[#2563EB]" />
           ) : (
             <Car className="w-5 h-5 text-slate-400" />
           )}
         </div>
         <div
           className={`text-[11px] font-semibold ${
-            isFree ? 'text-[#0B6E4F]' : 'text-slate-500'
+            isFree ? 'text-[#2563EB]' : 'text-slate-500'
           }`}
         >
           {isFree ? 'Available' : 'Occupied'}
@@ -70,7 +70,7 @@ export default function LotSlotView({ lot, onBack }: LotSlotViewProps) {
         <button
           type="button"
           onClick={onBack}
-          className="text-xs font-medium text-[#0B6E4F] hover:underline flex items-center gap-1 mb-1"
+          className="text-xs font-medium text-[#2563EB] hover:underline flex items-center gap-1 mb-1"
         >
           <ArrowLeft className="w-3.5 h-3.5" /> Back to campus map
         </button>
@@ -85,7 +85,7 @@ export default function LotSlotView({ lot, onBack }: LotSlotViewProps) {
               Area Availability
             </span>
             <div className="mt-1 flex items-baseline gap-2">
-              <span className="text-4xl font-bold text-[#0B6E4F]">{available}</span>
+              <span className="text-4xl font-bold text-[#2563EB]">{available}</span>
               <span className="text-lg text-slate-400">/ {total}</span>
             </div>
             <p className="text-xs text-slate-500 mt-1">
