@@ -2,10 +2,11 @@ import {
   ArrowLeft,
   Car,
   CheckCircle2,
+  HelpCircle,
   Accessibility,
   ShieldAlert,
 } from 'lucide-react';
-import type { BayType, ParkingBay, ParkingLot } from '../data/mockParkingData';
+import type { BayType, ParkingBay, ParkingLot } from '../data/parkingData';
 
 interface LotSlotViewProps {
   lot: ParkingLot;
@@ -14,48 +15,59 @@ interface LotSlotViewProps {
 
 export default function LotSlotView({ lot, onBack }: LotSlotViewProps) {
   const total = lot.bays.length;
-  const occupied = lot.bays.filter((b) => b.isOccupied).length;
-  const available = total - occupied;
+  const occupied = lot.bays.filter((bay) => bay.status === 'occupied').length;
+  const available = lot.bays.filter((bay) => bay.status === 'empty').length;
+  const unknown = total - occupied - available;
 
   const countByType = (type: BayType) => {
     const subset = lot.bays.filter((b) => b.type === type);
-    const free = subset.filter((b) => !b.isOccupied).length;
+    const free = subset.filter((bay) => bay.status === 'empty').length;
     return { free, total: subset.length };
   };
 
   const general = countByType('general');
   const reserved = countByType('reserved');
   const oku = countByType('oku');
+  const unclassified = countByType('unclassified');
 
   const half = Math.ceil(lot.bays.length / 2);
   const topRow = lot.bays.slice(0, half);
   const bottomRow = lot.bays.slice(half);
 
   const renderBayCard = (bay: ParkingBay) => {
-    const isFree = !bay.isOccupied;
+    const isFree = bay.status === 'empty';
+    const isOccupied = bay.status === 'occupied';
     return (
       <div
         key={bay.id}
         className={`p-2.5 rounded-xl border text-center transition-all ${
           isFree
             ? 'bg-white border-sky-300 shadow-xs'
-            : 'bg-slate-100 border-slate-200 opacity-75'
+            : isOccupied
+              ? 'bg-slate-100 border-slate-200 opacity-75'
+              : 'bg-amber-50 border-amber-200'
         }`}
       >
         <div className="text-xs font-bold text-slate-800">{bay.id}</div>
         <div className="my-2 flex justify-center">
           {isFree ? (
             <CheckCircle2 className="w-5 h-5 text-[#0369A1]" />
-          ) : (
+          ) : isOccupied ? (
             <Car className="w-5 h-5 text-slate-400" />
+          ) : (
+            <HelpCircle className="w-5 h-5 text-amber-600" />
           )}
         </div>
         <div
           className={`text-[11px] font-semibold ${
-            isFree ? 'text-[#0369A1]' : 'text-slate-500'
+            isFree
+              ? 'text-[#0369A1]'
+              : isOccupied
+                ? 'text-slate-500'
+                : 'text-amber-700'
           }`}
         >
-          {isFree ? 'Available' : 'Occupied'}
+          {isFree ? 'Available' : isOccupied ? 'Occupied' : 'Checking'}
         </div>
         <div className="mt-1.5 text-[10px] uppercase tracking-wide px-1.5 py-0.5 rounded bg-slate-100 text-slate-600">
           {bay.type}
@@ -89,7 +101,8 @@ export default function LotSlotView({ lot, onBack }: LotSlotViewProps) {
               <span className="text-lg text-slate-400">/ {total}</span>
             </div>
             <p className="text-xs text-slate-500 mt-1">
-              {available} bays available · {occupied} occupied
+              {available} available · {occupied} occupied
+              {unknown > 0 ? ` · ${unknown} checking` : ''}
             </p>
 
             <div className="mt-5 pt-4 border-t border-slate-100 space-y-3 text-xs">
@@ -115,6 +128,14 @@ export default function LotSlotView({ lot, onBack }: LotSlotViewProps) {
                   {oku.free} / {oku.total}
                 </span>
               </div>
+              {unclassified.total > 0 && (
+                <div className="flex justify-between items-center">
+                  <span className="text-slate-600 font-medium">Unclassified</span>
+                  <span className="font-bold text-slate-900">
+                    {unclassified.free} / {unclassified.total}
+                  </span>
+                </div>
+              )}
             </div>
           </div>
         </div>

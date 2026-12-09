@@ -12,13 +12,19 @@ import CampusMapView from './components/CampusMapView';
 import LotSlotView from './components/LotSlotView';
 
 export default function App() {
-  const { lots, secondsAgo, isStale, connectionMode } = useParkingFeed();
+  const { lots, secondsAgo, isStale, connectionMode, error } = useParkingFeed();
   const [selectedLotId, setSelectedLotId] = useState<string | null>(null);
   const [activeTab, setActiveTab] = useState<'find' | 'guide'>('find');
 
   const totalBays = lots.reduce((sum, l) => sum + l.bays.length, 0);
   const availableBays = lots.reduce(
-    (sum, l) => sum + l.bays.filter((b) => !b.isOccupied).length,
+    (sum, lot) =>
+      sum + lot.bays.filter((bay) => bay.status === 'empty').length,
+    0
+  );
+  const unknownBays = lots.reduce(
+    (sum, lot) =>
+      sum + lot.bays.filter((bay) => bay.status === 'unknown').length,
     0
   );
 
@@ -97,6 +103,14 @@ export default function App() {
       </header>
 
       <main className="flex-1 max-w-[1380px] w-full mx-auto px-4 sm:px-8 py-6">
+        {error && (
+          <div
+            role="alert"
+            className="mb-4 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-xs text-amber-800"
+          >
+            {error}
+          </div>
+        )}
         {activeTab === 'guide' ? (
           <div className="max-w-2xl bg-white rounded-2xl border border-slate-200/90 p-6 space-y-4">
             <h2 className="text-lg font-bold text-slate-900">USM Campus Parking Guide</h2>
@@ -152,7 +166,10 @@ export default function App() {
                     </span>
                   </div>
                   <p className="text-[11px] text-slate-400 mt-1">
-                    bays available across {lots.length} areas
+                    {unknownBays > 0
+                      ? `${unknownBays} statuses checking · `
+                      : ''}
+                    across {lots.length} areas
                   </p>
                 </div>
 
@@ -173,15 +190,27 @@ export default function App() {
                       {isStale ? `Stale · ${secondsAgo}s ago` : `Live · ${secondsAgo}s ago`}
                     </span>
                   </div>
+                ) : connectionMode === 'connecting' ? (
+                  <span className="px-2.5 py-1 rounded-md bg-sky-50 border border-sky-200 text-[#0369A1] text-[11px] font-medium">
+                    Connecting
+                  </span>
                 ) : (
-                  <span className="px-2.5 py-1 rounded-md bg-[#FDF8EE] border border-[#F0DFC0] text-[#9A6B21] text-[11px] font-medium">
-                    Sample data
+                  <span className="px-2.5 py-1 rounded-md bg-rose-50 border border-rose-200 text-rose-800 text-[11px] font-medium">
+                    Live feed unavailable
                   </span>
                 )}
               </div>
             </div>
 
-            <CampusMapView lots={lots} onSelectLot={setSelectedLotId} />
+            {lots.length > 0 ? (
+              <CampusMapView lots={lots} onSelectLot={setSelectedLotId} />
+            ) : (
+              <div className="rounded-2xl border border-slate-200 bg-white p-8 text-center text-sm text-slate-500">
+                {connectionMode === 'connecting'
+                  ? 'Connecting to the live parking feed…'
+                  : 'No live parking data is available.'}
+              </div>
+            )}
           </>
         )}
       </main>
@@ -196,7 +225,9 @@ export default function App() {
             <span>
               {connectionMode === 'live'
                 ? `Live CCTV occupancy feed · Last updated ${secondsAgo}s ago`
-                : 'Illustrative locations & bay counts · Sample data, not a live feed'}
+                : connectionMode === 'connecting'
+                  ? 'Connecting to live CCTV occupancy feed'
+                  : 'Live occupancy feed unavailable'}
             </span>
           </span>
         </div>

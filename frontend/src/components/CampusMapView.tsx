@@ -11,8 +11,8 @@ import {
   LocateFixed,
   Accessibility,
 } from 'lucide-react';
-import { USM_CENTER, USM_BOUNDS } from '../data/mockParkingData';
-import type { ParkingLot } from '../data/mockParkingData';
+import { USM_CENTER, USM_BOUNDS } from '../data/parkingData';
+import type { ParkingLot } from '../data/parkingData';
 
 interface CampusMapViewProps {
   lots: ParkingLot[];
@@ -21,14 +21,20 @@ interface CampusMapViewProps {
 
 function getLotStats(lot: ParkingLot) {
   const total = lot.bays.length;
-  const occupied = lot.bays.filter((b) => b.isOccupied).length;
-  const available = total - occupied;
-  return { total, occupied, available };
+  const occupied = lot.bays.filter((bay) => bay.status === 'occupied').length;
+  const available = lot.bays.filter((bay) => bay.status === 'empty').length;
+  const unknown = total - occupied - available;
+  return { total, occupied, available, unknown };
 }
 
 function createLotMarkerIcon(lot: ParkingLot, isSelected: boolean): L.DivIcon {
-  const { total, available } = getLotStats(lot);
-  const pillText = available === 0 ? 'Full' : `${available} free`;
+  const { total, available, unknown } = getLotStats(lot);
+  const pillText =
+    unknown > 0
+      ? `${available} free · checking`
+      : available === 0
+        ? 'Full'
+        : `${available} free`;
 
   const pillClasses = isSelected
     ? 'bg-[#0284C7] text-white border-[#0369A1] shadow-md'
@@ -40,10 +46,10 @@ function createLotMarkerIcon(lot: ParkingLot, isSelected: boolean): L.DivIcon {
     ? `
       <div class="mb-2 bg-white rounded-xl shadow-lg border border-slate-200 px-3.5 py-2.5 text-left min-w-[215px] pointer-events-auto">
         <div class="font-bold text-slate-900 text-xs leading-snug">
-          ${lot.code} · ${lot.name}
+          ${escapeHtml(lot.code)} · ${escapeHtml(lot.name)}
         </div>
         <div class="text-[11px] text-slate-500 mt-0.5 flex items-center gap-1.5">
-          <span>${available} of ${total} bays available</span>
+          <span>${available} of ${total} bays available${unknown > 0 ? ` · ${unknown} checking` : ''}</span>
           <span>·</span>
           <span class="text-[#0369A1] font-semibold hover:underline">View slots →</span>
         </div>
@@ -57,7 +63,7 @@ function createLotMarkerIcon(lot: ParkingLot, isSelected: boolean): L.DivIcon {
       <div class="flex flex-col items-center -translate-x-1/2 -translate-y-full select-none">
         ${calloutHtml}
         <div class="relative flex items-center gap-1.5 px-3 py-1 rounded-full border text-xs font-semibold whitespace-nowrap transition-all ${pillClasses}">
-          <span class="${isSelected ? 'font-bold' : 'font-bold text-slate-900'}">${lot.id}</span>
+          <span class="${isSelected ? 'font-bold' : 'font-bold text-slate-900'}">${escapeHtml(lot.id)}</span>
           <span class="${isSelected ? 'opacity-50' : 'text-slate-300'}">|</span>
           <span class="${isSelected ? 'font-medium' : 'font-medium text-slate-700'}">${pillText}</span>
           <div class="w-0 h-0 border-l-[5px] border-l-transparent border-r-[5px] border-r-transparent border-t-[6px] ${pointerColor} absolute -bottom-[6px] left-1/2 -translate-x-1/2"></div>
@@ -67,6 +73,25 @@ function createLotMarkerIcon(lot: ParkingLot, isSelected: boolean): L.DivIcon {
     iconSize: [0, 0],
     iconAnchor: [0, 0],
   });
+}
+
+function escapeHtml(value: string) {
+  return value.replace(/[&<>"']/g, (character) => {
+    const entities: Record<string, string> = {
+      '&': '&amp;',
+      '<': '&lt;',
+      '>': '&gt;',
+      '"': '&quot;',
+      "'": '&#39;',
+    };
+    return entities[character];
+  });
+}
+
+function hasCoordinates(
+  lot: ParkingLot
+): lot is ParkingLot & { coords: [number, number] } {
+  return lot.coords !== undefined;
 }
 
 function FlyToSelectedLot({ lot }: { lot?: ParkingLot }) {
@@ -177,7 +202,7 @@ export default function CampusMapView({ lots, onSelectLot }: CampusMapViewProps)
 
         <div className="space-y-2.5 max-h-[430px] overflow-y-auto pr-0.5">
           {filteredLots.map((lot) => {
-            const { total, occupied, available } = getLotStats(lot);
+            const { total, occupied, available, unknown } = getLotStats(lot);
             const isSelected = activeLotId === lot.id;
             const fillPercent = total > 0 ? (available / total) * 100 : 0;
 
@@ -218,13 +243,15 @@ export default function CampusMapView({ lots, onSelectLot }: CampusMapViewProps)
                 </div>
 
                 <div className="mt-3 flex items-center justify-between text-[11px]">
-                  {available === 0 ? (
+                  {available === 0 && unknown === 0 ? (
                     <span className="font-medium text-slate-500">
                       Full · 0 available
                     </span>
                   ) : (
                     <span className="font-semibold text-[#0369A1]">
-                      {available} available
+                      {available > 0 ? `${available} available` : ''}
+                      {available > 0 && unknown > 0 ? ' · ' : ''}
+                      {unknown > 0 ? `${unknown} checking` : ''}
                     </span>
                   )}
 
@@ -257,9 +284,16 @@ export default function CampusMapView({ lots, onSelectLot }: CampusMapViewProps)
 
         <div className="p-3.5 rounded-2xl bg-white border border-slate-200/80 flex items-start gap-2.5 text-[11px] text-slate-500 leading-relaxed">
           <Accessibility className="w-4 h-4 text-slate-400 shrink-0 mt-0.5" />
-          <span>
-            General, reserved and OKU bays are shown in each area&apos;s slot view.
-          </span>
+          <div>
+            <p>
+              General, reserved and OKU bays are shown in each area&apos;s slot view.
+            </p>
+            {lots.some((lot) => !lot.coords) && (
+              <p className="mt-1 text-amber-700">
+                Some areas are missing map coordinates.
+              </p>
+            )}
+          </div>
         </div>
       </div>
 
@@ -288,7 +322,7 @@ export default function CampusMapView({ lots, onSelectLot }: CampusMapViewProps)
             onResetSelection={() => setShouldFly(false)}
           />
 
-          {lots.map((lot) => {
+          {lots.filter(hasCoordinates).map((lot) => {
             const isSelected = activeLotId === lot.id;
             return (
               <Marker

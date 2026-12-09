@@ -4,4 +4,10 @@ import tailwindcss from '@tailwindcss/vite';
 
 export default defineConfig({
   plugins: [react(), tailwindcss()],
+  server: {
+    proxy: {
+      '/bays': 'http://localhost:8000',
+      '/health': 'http://localhost:8000',
+    },
+  },
 });
