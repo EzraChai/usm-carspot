@@ -318,7 +318,7 @@ function Analytics() {
             <div
               className="donut-chart"
               style={{
-                background: `conic-gradient(#2563eb ${overview.occupancy_percentage}%, #e2e8f0 ${overview.occupancy_percentage}%)`,
+                background: `conic-gradient(#0B6E4F ${overview.occupancy_percentage}%, #e5e9e3 ${overview.occupancy_percentage}%)`,
               }}
             >
               <div className="donut-center">

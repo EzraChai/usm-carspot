@@ -140,14 +140,14 @@
   padding: 7px 13px;
   border: none;
   border-radius: 6px;
-  background: #eff6ff;
-  color: #2563eb;
+  background: #e7f2ed;
+  color: #0b6e4f;
   font-weight: 600;
   cursor: pointer;
 }
 
 .review-button:hover {
-  background: #dbeafe;
+  background: #d4e8e0;
 }
 
 .empty-state {
@@ -227,8 +227,8 @@
   margin: 24px 0;
   padding: 12px;
   border-radius: 8px;
-  background: #eff6ff;
-  color: #1d4ed8;
+  background: #e7f2ed;
+  color: #09583f;
   font-size: 13px;
   line-height: 1.5;
 }
@@ -254,7 +254,7 @@
 }
 
 .confirm-button {
-  background: #2563eb;
+  background: #0b6e4f;
   color: white;
 }
 
@@ -263,7 +263,7 @@
 }
 
 .confirm-button:hover {
-  background: #1d4ed8;
+  background: #09583f;
 }
 
 .already-reviewed {
@@ -337,8 +337,8 @@
 }
 
 .remarks-label textarea:focus {
-  border-color: #2563eb;
-  box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
+  border-color: #0b6e4f;
+  box-shadow: 0 0 0 3px rgba(11, 110, 79, 0.1);
 }
 
 .remarks-label textarea:disabled {

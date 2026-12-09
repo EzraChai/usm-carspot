@@ -3,7 +3,6 @@ import { MapContainer, TileLayer, Marker, useMap } from "react-leaflet";
 import L from "leaflet";
 import {
   Search,
-  ChevronRight,
   ArrowRight,
   Map as MapIcon,
   Plus,
@@ -30,11 +29,8 @@ function getLotStats(lot: ParkingLot) {
 }
 
 function createLotMarkerIcon(lot: ParkingLot, isSelected: boolean): L.DivIcon {
-  const { total, available, unknown } = getLotStats(lot);
-  const pillText =
-    available === 0
-      ? "Full"
-      : `${available} free${unknown > 0 ? " · " + unknown + "?" : ""}`;
+  const { total, available } = getLotStats(lot);
+  const pillText = available === 0 ? "Full" : `${available} free`;
 
   const pillClasses = isSelected
     ? "bg-[#0B6E4F] text-white border-[#09583F] shadow-md"
@@ -224,7 +220,6 @@ export default function CampusMapView({
                       </p>
                     </div>
                   </div>
-                  <ChevronRight className="w-4 h-4 text-slate-400 shrink-0" />
                 </div>
 
                 <div className="mt-3 flex items-center justify-between text-[11px]">
@@ -271,7 +266,7 @@ export default function CampusMapView({
         <div className="p-3.5 rounded-2xl bg-white border border-slate-200/80 flex items-start gap-2.5 text-[11px] text-slate-500 leading-relaxed">
           <Accessibility className="w-4 h-4 text-slate-400 shrink-0 mt-0.5" />
           <span>
-            General, reserved and OKU bays are shown in each area&apos;s slot
+            General, staff and OKU bays are shown in each area&apos;s slot
             view.
           </span>
         </div>

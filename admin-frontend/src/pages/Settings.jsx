@@ -1,19 +1,62 @@
-
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import {
+  getSystemSettings,
+  updateSystemSettings,
+  getSystemStatus,
+} from "../services/api";
 import "./Settings.css";
 
-function Settings() {
-  const [settings, setSettings] = useState({
-    systemName: "CarSpot",
-    campusName: "Universiti Sains Malaysia",
-    occupancyThreshold: 80,
-    longOccupancyLimit: 4,
-    emailNotifications: true,
-    violationNotifications: true,
-    systemNotifications: false,
-  });
+const defaultSettings = {
+  occupancyThreshold: 80,
+  longOccupancyLimit: 4,
+  emailNotifications: true,
+  violationNotifications: true,
+  systemNotifications: false,
+};
 
+const defaultStatus = {
+  api: null,
+  database: null,
+  scheduler: null,
+};
+
+function Settings() {
+  const [settings, setSettings] = useState(defaultSettings);
+  const [status, setStatus] = useState(defaultStatus);
+  const [loading, setLoading] = useState(true);
+  const [saving, setSaving] = useState(false);
   const [saved, setSaved] = useState(false);
+  const [error, setError] = useState("");
+
+  useEffect(() => {
+    async function loadSettings() {
+      try {
+        setLoading(true);
+        setError("");
+
+        const [settingsData, statusData] = await Promise.all([
+          getSystemSettings(),
+          getSystemStatus(),
+        ]);
+
+        setSettings({
+          occupancyThreshold: settingsData.occupancy_threshold,
+          longOccupancyLimit: settingsData.long_occupancy_limit_hours,
+          emailNotifications: settingsData.email_notifications,
+          violationNotifications: settingsData.violation_notifications,
+          systemNotifications: settingsData.system_notifications,
+        });
+
+        setStatus(statusData);
+      } catch (err) {
+        setError(err.message || "Failed to load settings.");
+      } finally {
+        setLoading(false);
+      }
+    }
+
+    loadSettings();
+  }, []);
 
   function handleChange(event) {
     const { name, value, type, checked } = event.target;
@@ -26,12 +69,43 @@ function Settings() {
     setSaved(false);
   }
 
-  function handleSave(event) {
+  async function handleSave(event) {
     event.preventDefault();
 
-    // Frontend demonstration only.
-    // Settings will be saved through FastAPI later.
-    setSaved(true);
+    setSaving(true);
+    setError("");
+
+    try {
+      const data = await updateSystemSettings({
+        occupancy_threshold: Number(settings.occupancyThreshold),
+        long_occupancy_limit_hours: Number(settings.longOccupancyLimit),
+        email_notifications: settings.emailNotifications,
+        violation_notifications: settings.violationNotifications,
+        system_notifications: settings.systemNotifications,
+      });
+
+      setSettings({
+        occupancyThreshold: data.occupancy_threshold,
+        longOccupancyLimit: data.long_occupancy_limit_hours,
+        emailNotifications: data.email_notifications,
+        violationNotifications: data.violation_notifications,
+        systemNotifications: data.system_notifications,
+      });
+
+      setSaved(true);
+    } catch (err) {
+      setError(err.message || "Failed to save settings.");
+    } finally {
+      setSaving(false);
+    }
+  }
+
+  function statusLabel(value, okText, failText) {
+    if (value === null) {
+      return "Checking...";
+    }
+
+    return value ? okText : failText;
   }
 
   return (
@@ -43,185 +117,200 @@ function Settings() {
         </div>
       </div>
 
-      <form onSubmit={handleSave}>
-        {/* General Settings */}
-        <section className="settings-section">
-          <div className="settings-section-heading">
-            <h2>General Settings</h2>
-            <p>Basic information about your parking management system.</p>
-          </div>
+      {error && <div className="parking-error">{error}</div>}
 
-          <div className="settings-fields">
-            <div className="settings-field">
-              <label htmlFor="systemName">System Name</label>
-              <input
-                id="systemName"
-                name="systemName"
-                value={settings.systemName}
-                onChange={handleChange}
-              />
+      {loading ? (
+        <p className="settings-loading">Loading settings...</p>
+      ) : (
+        <form onSubmit={handleSave}>
+          {/* Parking Settings */}
+          <section className="settings-section">
+            <div className="settings-section-heading">
+              <h2>Parking Settings</h2>
+              <p>Configure occupancy monitoring and violation thresholds.</p>
             </div>
 
-            <div className="settings-field">
-              <label htmlFor="campusName">Campus Name</label>
-              <input
-                id="campusName"
-                name="campusName"
-                value={settings.campusName}
-                onChange={handleChange}
-              />
+            <div className="settings-fields">
+              <div className="settings-field">
+                <label htmlFor="occupancyThreshold">
+                  High Occupancy Threshold (%)
+                </label>
+                <input
+                  id="occupancyThreshold"
+                  name="occupancyThreshold"
+                  type="number"
+                  min="1"
+                  max="100"
+                  value={settings.occupancyThreshold}
+                  onChange={handleChange}
+                  disabled={saving}
+                />
+                <small>
+                  A zone is considered highly occupied when it reaches this
+                  percentage of its capacity.
+                </small>
+              </div>
+
+              <div className="settings-field">
+                <label htmlFor="longOccupancyLimit">
+                  Long Occupancy Limit (hours)
+                </label>
+                <input
+                  id="longOccupancyLimit"
+                  name="longOccupancyLimit"
+                  type="number"
+                  min="1"
+                  max="24"
+                  value={settings.longOccupancyLimit}
+                  onChange={handleChange}
+                  disabled={saving}
+                />
+                <small>
+                  Example threshold for identifying potentially excessive
+                  parking duration.
+                </small>
+              </div>
             </div>
-          </div>
-        </section>
+          </section>
 
-        {/* Parking Settings */}
-        <section className="settings-section">
-          <div className="settings-section-heading">
-            <h2>Parking Settings</h2>
-            <p>Configure occupancy monitoring and violation thresholds.</p>
-          </div>
+          {/* Notification Settings */}
+          <section className="settings-section">
+            <div className="settings-section-heading">
+              <h2>Notification Settings</h2>
+              <p>Choose which system notifications administrators receive.</p>
+            </div>
 
-          <div className="settings-fields">
-            <div className="settings-field">
-              <label htmlFor="occupancyThreshold">
-                High Occupancy Threshold (%)
+            <div className="notification-options">
+              <label className="notification-option">
+                <div>
+                  <strong>Email Notifications</strong>
+                  <p>Receive system updates through email.</p>
+                </div>
+
+                <input
+                  type="checkbox"
+                  name="emailNotifications"
+                  checked={settings.emailNotifications}
+                  onChange={handleChange}
+                  disabled={saving}
+                />
               </label>
-              <input
-                id="occupancyThreshold"
-                name="occupancyThreshold"
-                type="number"
-                min="1"
-                max="100"
-                value={settings.occupancyThreshold}
-                onChange={handleChange}
-              />
-              <small>
-                A zone is considered highly occupied when it reaches this
-                percentage of its capacity.
-              </small>
-            </div>
 
-            <div className="settings-field">
-              <label htmlFor="longOccupancyLimit">
-                Long Occupancy Limit (hours)
+              <label className="notification-option">
+                <div>
+                  <strong>Violation Notifications</strong>
+                  <p>Receive notifications when new violations are detected.</p>
+                </div>
+
+                <input
+                  type="checkbox"
+                  name="violationNotifications"
+                  checked={settings.violationNotifications}
+                  onChange={handleChange}
+                  disabled={saving}
+                />
               </label>
-              <input
-                id="longOccupancyLimit"
-                name="longOccupancyLimit"
-                type="number"
-                min="1"
-                max="24"
-                value={settings.longOccupancyLimit}
-                onChange={handleChange}
-              />
-              <small>
-                Example threshold for identifying potentially excessive
-                parking duration.
-              </small>
+
+              <label className="notification-option">
+                <div>
+                  <strong>System Notifications</strong>
+                  <p>Receive system status and maintenance notifications.</p>
+                </div>
+
+                <input
+                  type="checkbox"
+                  name="systemNotifications"
+                  checked={settings.systemNotifications}
+                  onChange={handleChange}
+                  disabled={saving}
+                />
+              </label>
             </div>
-          </div>
-        </section>
+          </section>
 
-        {/* Notification Settings */}
-        <section className="settings-section">
-          <div className="settings-section-heading">
-            <h2>Notification Settings</h2>
-            <p>Choose which system notifications administrators receive.</p>
-          </div>
+          {/* System Information */}
+          <section className="settings-section">
+            <div className="settings-section-heading">
+              <h2>System Information</h2>
+              <p>Current application integration status.</p>
+            </div>
 
-          <div className="notification-options">
-            <label className="notification-option">
+            <div className="system-information">
               <div>
-                <strong>Email Notifications</strong>
-                <p>Receive system updates through email.</p>
+                <span>Application</span>
+                <strong>CarSpot Admin Dashboard</strong>
               </div>
 
-              <input
-                type="checkbox"
-                name="emailNotifications"
-                checked={settings.emailNotifications}
-                onChange={handleChange}
-              />
-            </label>
-
-            <label className="notification-option">
               <div>
-                <strong>Violation Notifications</strong>
-                <p>Receive notifications when new violations are detected.</p>
+                <span>Frontend</span>
+                <strong>React + Vite</strong>
               </div>
 
-              <input
-                type="checkbox"
-                name="violationNotifications"
-                checked={settings.violationNotifications}
-                onChange={handleChange}
-              />
-            </label>
-
-            <label className="notification-option">
               <div>
-                <strong>System Notifications</strong>
-                <p>Receive system status and maintenance notifications.</p>
+                <span>Backend</span>
+                <span
+                  className={`integration-status ${
+                    status.api === null
+                      ? ""
+                      : status.api
+                        ? "ok"
+                        : "issue"
+                  }`}
+                >
+                  {statusLabel(status.api, "Connected", "Offline")}
+                </span>
               </div>
 
-              <input
-                type="checkbox"
-                name="systemNotifications"
-                checked={settings.systemNotifications}
-                onChange={handleChange}
-              />
-            </label>
+              <div>
+                <span>Database</span>
+                <span
+                  className={`integration-status ${
+                    status.database === null
+                      ? ""
+                      : status.database
+                        ? "ok"
+                        : "issue"
+                  }`}
+                >
+                  {statusLabel(status.database, "Connected", "Offline")}
+                </span>
+              </div>
+
+              <div>
+                <span>Occupancy Detection</span>
+                <span
+                  className={`integration-status ${
+                    status.scheduler === null
+                      ? ""
+                      : status.scheduler
+                        ? "ok"
+                        : "issue"
+                  }`}
+                >
+                  {statusLabel(status.scheduler, "Active", "Inactive")}
+                </span>
+              </div>
+            </div>
+          </section>
+
+          {/* Save Button */}
+          <div className="settings-footer">
+            {saved && (
+              <span className="save-message">
+                Settings saved to the database.
+              </span>
+            )}
+
+            <button
+              type="submit"
+              className="save-settings-button"
+              disabled={saving}
+            >
+              {saving ? "Saving..." : "Save Changes"}
+            </button>
           </div>
-        </section>
-
-        {/* System Information */}
-        <section className="settings-section">
-          <div className="settings-section-heading">
-            <h2>System Information</h2>
-            <p>Current application integration status.</p>
-          </div>
-
-          <div className="system-information">
-            <div>
-              <span>Application</span>
-              <strong>CarSpot Admin Dashboard</strong>
-            </div>
-
-            <div>
-              <span>Frontend</span>
-              <strong>React + Vite</strong>
-            </div>
-
-            <div>
-              <span>Backend</span>
-              <span className="integration-status">Integration Pending</span>
-            </div>
-
-            <div>
-              <span>Database</span>
-              <span className="integration-status">Integration Pending</span>
-            </div>
-
-            <div>
-              <span>Occupancy Detection</span>
-              <span className="integration-status">Integration Pending</span>
-            </div>
-          </div>
-        </section>
-
-        {/* Save Button */}
-        <div className="settings-footer">
-          {saved && (
-            <span className="save-message">
-              Settings updated in the current session.
-            </span>
-          )}
-
-          <button type="submit" className="save-settings-button">
-            Save Changes
-          </button>
-        </div>
-      </form>
+        </form>
+      )}
     </div>
   );
 }

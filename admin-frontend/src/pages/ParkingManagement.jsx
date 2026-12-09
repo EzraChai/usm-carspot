@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
+import { Eye } from "lucide-react";
 import {
   getParkingZones,
   getParkingBays,
@@ -7,7 +8,9 @@ import {
   updateParkingZone,
   createParkingBay,
   updateParkingBay,
+  getLiveOccupancy,
 } from "../services/api";
+import LiveLotView from "../components/LiveLotView";
 import "./ParkingManagement.css";
 
 function ParkingManagement() {
@@ -16,6 +19,8 @@ function ParkingManagement() {
   const [zones, setZones] = useState([]);
   const [bays, setBays] = useState([]);
   const [bayTypes, setBayTypes] = useState([]);
+  const [livePlaces, setLivePlaces] = useState([]);
+  const [selectedPlace, setSelectedPlace] = useState(null);
 
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
@@ -42,7 +47,7 @@ function ParkingManagement() {
     bay_code: "",
   };
 
-const [bayForm, setBayForm] = useState(emptyBayForm);
+  const [bayForm, setBayForm] = useState(emptyBayForm);
 
   // Load database records
   async function loadParkingData() {
@@ -50,15 +55,17 @@ const [bayForm, setBayForm] = useState(emptyBayForm);
     setError("");
 
     try {
-      const [zoneData, bayData, typeData] = await Promise.all([
+      const [zoneData, bayData, typeData, liveData] = await Promise.all([
         getParkingZones(),
         getParkingBays(),
         getBayTypes(),
+        getLiveOccupancy().catch(() => ({ places: [] })),
       ]);
 
       setZones(zoneData);
       setBays(bayData);
       setBayTypes(typeData);
+      setLivePlaces(liveData.places || []);
     } catch (err) {
       setError(err.message || "Failed to load parking data.");
     } finally {
@@ -78,11 +85,11 @@ const [bayForm, setBayForm] = useState(emptyBayForm);
   const totalBays = activeBays.length;
 
   const occupiedBays = activeBays.filter(
-    (bay) => bay.current_status === "occupied"
+    (bay) => bay.current_status === "occupied",
   ).length;
 
   const availableBays = activeBays.filter(
-    (bay) => bay.current_status === "free"
+    (bay) => bay.current_status === "free",
   ).length;
 
   // Search zones
@@ -90,7 +97,7 @@ const [bayForm, setBayForm] = useState(emptyBayForm);
     return zones.filter((zone) =>
       `${zone.name} ${zone.description || ""}`
         .toLowerCase()
-        .includes(search.toLowerCase())
+        .includes(search.toLowerCase()),
     );
   }, [zones, search]);
 
@@ -98,9 +105,7 @@ const [bayForm, setBayForm] = useState(emptyBayForm);
   const filteredBays = useMemo(() => {
     return activeBays.filter((bay) => {
       const zone = zones.find((item) => item.id === bay.zone_id);
-      const bayType = bayTypes.find(
-        (item) => item.id === bay.bay_type_id
-      );
+      const bayType = bayTypes.find((item) => item.id === bay.bay_type_id);
 
       const status =
         bay.current_status === "occupied" ? "Occupied" : "Available";
@@ -111,8 +116,7 @@ const [bayForm, setBayForm] = useState(emptyBayForm);
           .includes(search.toLowerCase());
 
       const matchesZone =
-        selectedZone === "all" ||
-        bay.zone_id === Number(selectedZone);
+        selectedZone === "all" || bay.zone_id === Number(selectedZone);
 
       return matchesSearch && matchesZone;
     });
@@ -122,6 +126,30 @@ const [bayForm, setBayForm] = useState(emptyBayForm);
     setEditingZone(null);
     setZoneForm(emptyForm);
     setShowZoneForm(true);
+  }
+
+  // Live detection places are matched to zones by name.
+  function livePlaceForZone(zone) {
+    return livePlaces.find(
+      (place) =>
+        place.name.trim().toLowerCase() === zone.name.trim().toLowerCase(),
+    );
+  }
+
+  function openZoneView(zone) {
+    const place = livePlaceForZone(zone);
+
+    if (!place) {
+      setError(`No live detection data is available for ${zone.name}.`);
+      return;
+    }
+
+    setError("");
+    setSelectedPlace({
+      locationId: place.location_id,
+      name: place.name,
+      zoneName: zone.name,
+    });
   }
 
   function openEditZoneForm(zone) {
@@ -170,9 +198,11 @@ const [bayForm, setBayForm] = useState(emptyBayForm);
   }
 
   async function handleDeactivateZone(zone) {
-    if (!window.confirm(
-      `Deactivate ${zone.name}? This zone will no longer be active.`
-    )) {
+    if (
+      !window.confirm(
+        `Deactivate ${zone.name}? This zone will no longer be active.`,
+      )
+    ) {
       return;
     }
 
@@ -193,9 +223,9 @@ const [bayForm, setBayForm] = useState(emptyBayForm);
     setEditingBay(null);
 
     setBayForm({
-        ...emptyBayForm,
-        zone_id: activeZones[0]?.id?.toString() || "",
-        bay_type_id: bayTypes[0]?.id?.toString() || "",
+      ...emptyBayForm,
+      zone_id: activeZones[0]?.id?.toString() || "",
+      bay_type_id: bayTypes[0]?.id?.toString() || "",
     });
 
     setShowBayForm(true);
@@ -205,9 +235,9 @@ const [bayForm, setBayForm] = useState(emptyBayForm);
     setEditingBay(bay);
 
     setBayForm({
-        zone_id: String(bay.zone_id),
-        bay_type_id: String(bay.bay_type_id),
-        bay_code: bay.bay_code,
+      zone_id: String(bay.zone_id),
+      bay_type_id: String(bay.bay_type_id),
+      bay_code: bay.bay_code,
     });
 
     setShowBayForm(true);
@@ -216,39 +246,35 @@ const [bayForm, setBayForm] = useState(emptyBayForm);
   async function handleSaveBay(event) {
     event.preventDefault();
 
-    if (
-        !bayForm.zone_id ||
-        !bayForm.bay_type_id ||
-        !bayForm.bay_code.trim()
-    ) {
-        return;
+    if (!bayForm.zone_id || !bayForm.bay_type_id || !bayForm.bay_code.trim()) {
+      return;
     }
 
     setSaving(true);
     setError("");
 
     try {
-        const data = {
+      const data = {
         zone_id: Number(bayForm.zone_id),
         bay_type_id: Number(bayForm.bay_type_id),
         bay_code: bayForm.bay_code.trim(),
-        };
+      };
 
-        if (editingBay) {
-            await updateParkingBay(editingBay.id, data);
-        } else {
-            await createParkingBay(data);
-        }
+      if (editingBay) {
+        await updateParkingBay(editingBay.id, data);
+      } else {
+        await createParkingBay(data);
+      }
 
-        setShowBayForm(false);
-        setEditingBay(null);
-        setBayForm(emptyBayForm);
+      setShowBayForm(false);
+      setEditingBay(null);
+      setBayForm(emptyBayForm);
 
-        await loadParkingData();
+      await loadParkingData();
     } catch (err) {
-        setError(err.message || "Failed to save parking bay.");
+      setError(err.message || "Failed to save parking bay.");
     } finally {
-        setSaving(false);
+      setSaving(false);
     }
   }
 
@@ -257,9 +283,22 @@ const [bayForm, setBayForm] = useState(emptyBayForm);
     { id: "bays", label: "Parking Bays" },
   ];
 
+  // Live bay availability view for one parking zone.
+  if (selectedPlace) {
+    return (
+      <div className="parking-management">
+        <LiveLotView
+          locationId={selectedPlace.locationId}
+          name={selectedPlace.name}
+          zoneName={selectedPlace.zoneName}
+          onBack={() => setSelectedPlace(null)}
+        />
+      </div>
+    );
+  }
+
   return (
     <div className="parking-management">
-
       {/* Heading */}
       <div className="parking-heading">
         <div>
@@ -268,22 +307,18 @@ const [bayForm, setBayForm] = useState(emptyBayForm);
         </div>
 
         {activeTab === "zones" ? (
-            <button className="parking-primary-btn" onClick={openAddZoneForm}>
-                + Add Zone
-            </button>
+          <button className="parking-primary-btn" onClick={openAddZoneForm}>
+            + Add Zone
+          </button>
         ) : (
-            <button className="parking-primary-btn" onClick={openAddBayForm}>
-                + Add Bay
-            </button>
+          <button className="parking-primary-btn" onClick={openAddBayForm}>
+            + Add Bay
+          </button>
         )}
       </div>
 
       {/* Error message */}
-      {error && (
-        <div className="parking-error">
-          {error}
-        </div>
-      )}
+      {error && <div className="parking-error">{error}</div>}
 
       {/* Summary */}
       <div className="parking-summary">
@@ -310,7 +345,6 @@ const [bayForm, setBayForm] = useState(emptyBayForm);
 
       {/* Main Card */}
       <div className="parking-card">
-
         {/* Tabs */}
         <div className="parking-tabs">
           {tabs.map((tab) => (
@@ -359,9 +393,7 @@ const [bayForm, setBayForm] = useState(emptyBayForm);
 
         {/* Loading */}
         {loading && (
-          <div className="parking-empty">
-            Loading parking data...
-          </div>
+          <div className="parking-empty">Loading parking data...</div>
         )}
 
         {!loading && (
@@ -383,12 +415,26 @@ const [bayForm, setBayForm] = useState(emptyBayForm);
                   <tbody>
                     {filteredZones.map((zone) => {
                       const registeredBays = activeBays.filter(
-                        (bay) => bay.zone_id === zone.id
+                        (bay) => bay.zone_id === zone.id,
                       ).length;
+
+                      const livePlace = livePlaceForZone(zone);
 
                       return (
                         <tr key={zone.id}>
-                          <td><strong>{zone.name}</strong></td>
+                          <td>
+                            {livePlace ? (
+                              <button
+                                className="zone-link"
+                                title="View live parking availability"
+                                onClick={() => openZoneView(zone)}
+                              >
+                                {zone.name}
+                              </button>
+                            ) : (
+                              <strong>{zone.name}</strong>
+                            )}
+                          </td>
                           <td>{zone.description || "-"}</td>
                           <td>{registeredBays}</td>
 
@@ -447,11 +493,11 @@ const [bayForm, setBayForm] = useState(emptyBayForm);
                   <tbody>
                     {filteredBays.map((bay) => {
                       const zone = zones.find(
-                        (item) => item.id === bay.zone_id
+                        (item) => item.id === bay.zone_id,
                       );
 
                       const bayType = bayTypes.find(
-                        (item) => item.id === bay.bay_type_id
+                        (item) => item.id === bay.bay_type_id,
                       );
 
                       const status =
@@ -461,29 +507,30 @@ const [bayForm, setBayForm] = useState(emptyBayForm);
 
                       return (
                         <tr key={bay.id}>
-                          <td><strong>{bay.bay_code}</strong></td>
+                          <td>
+                            <strong>{bay.bay_code}</strong>
+                          </td>
                           <td>{zone?.name || "Unknown Zone"}</td>
                           <td>{bayType?.name || "Unknown"}</td>
 
                           <td>
                             <span
-                              className={`parking-status ${
-                                status.toLowerCase()
-                              }`}
+                              className={`parking-status ${status.toLowerCase()}`}
                             >
                               {status}
                             </span>
                           </td>
 
                           <td>
-                            <span className="detection-label">
-                              Database
-                            </span>
+                            <span className="detection-label">Database</span>
                           </td>
 
                           <td>
-                            <button className="small-action-btn" onClick={() => openEditBayForm(bay)}>
-                                Edit
+                            <button
+                              className="small-action-btn"
+                              onClick={() => openEditBayForm(bay)}
+                            >
+                              Edit
                             </button>
                           </td>
                         </tr>
@@ -495,14 +542,10 @@ const [bayForm, setBayForm] = useState(emptyBayForm);
             )}
 
             {/* Empty State */}
-            {(
-              activeTab === "zones"
-                ? filteredZones.length
-                : filteredBays.length
-            ) === 0 && (
-              <div className="parking-empty">
-                No matching records found.
-              </div>
+            {(activeTab === "zones"
+              ? filteredZones.length
+              : filteredBays.length) === 0 && (
+              <div className="parking-empty">No matching records found.</div>
             )}
           </>
         )}
@@ -511,13 +554,8 @@ const [bayForm, setBayForm] = useState(emptyBayForm);
       {/* Zone Form Modal */}
       {showZoneForm && (
         <div className="parking-modal-overlay">
-          <form
-            className="parking-modal"
-            onSubmit={handleSaveZone}
-          >
-            <h3>
-              {editingZone ? "Edit Parking Zone" : "Add Parking Zone"}
-            </h3>
+          <form className="parking-modal" onSubmit={handleSaveZone}>
+            <h3>{editingZone ? "Edit Parking Zone" : "Add Parking Zone"}</h3>
 
             <p>Configure the parking zone information.</p>
 
@@ -577,102 +615,96 @@ const [bayForm, setBayForm] = useState(emptyBayForm);
       )}
 
       {/* Bay Form Modal */}
-{showBayForm && (
-  <div className="parking-modal-overlay">
-    <form
-      className="parking-modal"
-      onSubmit={handleSaveBay}
-    >
-      <h3>
-        {editingBay ? "Edit Parking Bay" : "Add Parking Bay"}
-      </h3>
+      {showBayForm && (
+        <div className="parking-modal-overlay">
+          <form className="parking-modal" onSubmit={handleSaveBay}>
+            <h3>{editingBay ? "Edit Parking Bay" : "Add Parking Bay"}</h3>
 
-      <p>Configure the parking bay information.</p>
+            <p>Configure the parking bay information.</p>
 
-      <label>Parking Zone</label>
-      <select
-        required
-        value={bayForm.zone_id}
-        onChange={(event) =>
-          setBayForm({
-            ...bayForm,
-            zone_id: event.target.value,
-          })
-        }
-      >
-        <option value="">Select a zone</option>
+            <label>Parking Zone</label>
+            <select
+              required
+              value={bayForm.zone_id}
+              onChange={(event) =>
+                setBayForm({
+                  ...bayForm,
+                  zone_id: event.target.value,
+                })
+              }
+            >
+              <option value="">Select a zone</option>
 
-        {activeZones.map((zone) => (
-          <option key={zone.id} value={zone.id}>
-            {zone.name}
-          </option>
-        ))}
-      </select>
+              {activeZones.map((zone) => (
+                <option key={zone.id} value={zone.id}>
+                  {zone.name}
+                </option>
+              ))}
+            </select>
 
-      <label>Bay Category</label>
-      <select
-        required
-        value={bayForm.bay_type_id}
-        onChange={(event) =>
-          setBayForm({
-            ...bayForm,
-            bay_type_id: event.target.value,
-          })
-        }
-      >
-        <option value="">Select a category</option>
+            <label>Bay Category</label>
+            <select
+              required
+              value={bayForm.bay_type_id}
+              onChange={(event) =>
+                setBayForm({
+                  ...bayForm,
+                  bay_type_id: event.target.value,
+                })
+              }
+            >
+              <option value="">Select a category</option>
 
-        {bayTypes.map((type) => (
-          <option key={type.id} value={type.id}>
-            {type.name}
-          </option>
-        ))}
-      </select>
+              {bayTypes.map((type) => (
+                <option key={type.id} value={type.id}>
+                  {type.name}
+                </option>
+              ))}
+            </select>
 
-      <label>Bay Code</label>
-      <input
-        required
-        maxLength={30}
-        value={bayForm.bay_code}
-        onChange={(event) =>
-          setBayForm({
-            ...bayForm,
-            bay_code: event.target.value,
-          })
-        }
-        placeholder="e.g. A04"
-      />
+            <label>Bay Code</label>
+            <input
+              required
+              maxLength={30}
+              value={bayForm.bay_code}
+              onChange={(event) =>
+                setBayForm({
+                  ...bayForm,
+                  bay_code: event.target.value,
+                })
+              }
+              placeholder="e.g. A04"
+            />
 
-      <div className="parking-modal-actions">
-        <button
-          type="button"
-          className="cancel-btn"
-          disabled={saving}
-          onClick={() => {
-            setShowBayForm(false);
-            setEditingBay(null);
-            setBayForm(emptyBayForm);
-          }}
-        >
-          Cancel
-        </button>
+            <div className="parking-modal-actions">
+              <button
+                type="button"
+                className="cancel-btn"
+                disabled={saving}
+                onClick={() => {
+                  setShowBayForm(false);
+                  setEditingBay(null);
+                  setBayForm(emptyBayForm);
+                }}
+              >
+                Cancel
+              </button>
 
-        <button
-          type="submit"
-          className="parking-primary-btn"
-          disabled={saving}
-        >
-          {saving
-            ? "Saving..."
-            : editingBay
-              ? "Save Changes"
-              : "Create Bay"}
-        </button>
-      </div>
-    </form>
-  </div>
-)}
-
+              <button
+                type="submit"
+                className="parking-primary-btn"
+                disabled={saving}
+              >
+                {saving
+                  ? "Saving..."
+                  : editingBay
+                    ? "Save Changes"
+                    : "Create Bay"}
+              </button>
+            </div>
+          </form>
+        </div>
+      )}
     </div>
   );
 }

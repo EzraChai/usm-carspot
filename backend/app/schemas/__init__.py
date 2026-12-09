@@ -52,3 +52,21 @@ class BayTypeResponse(BaseModel):
     description: str | None
 
     model_config = ConfigDict(from_attributes=True)
+
+
+class SystemSettings(BaseModel):
+    occupancy_threshold: int = Field(default=80, ge=1, le=100)
+    long_occupancy_limit_hours: int = Field(default=4, ge=1, le=24)
+    email_notifications: bool = True
+    violation_notifications: bool = True
+    system_notifications: bool = False
+
+    model_config = ConfigDict(from_attributes=True)
+
+
+class SystemSettingsUpdate(BaseModel):
+    occupancy_threshold: int | None = Field(default=None, ge=1, le=100)
+    long_occupancy_limit_hours: int | None = Field(default=None, ge=1, le=24)
+    email_notifications: bool | None = None
+    violation_notifications: bool | None = None
+    system_notifications: bool | None = None

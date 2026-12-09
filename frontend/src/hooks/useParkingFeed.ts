@@ -1,5 +1,5 @@
 import { useState, useEffect, useCallback } from 'react';
-import { INITIAL_LOTS, type ParkingLot } from '../data/mockParkingData';
+import { INITIAL_LOTS, type BayType, type ParkingLot } from '../data/mockParkingData';
 
 export type ConnectionMode = 'live' | 'sample' | 'disconnected';
 
@@ -26,6 +26,20 @@ type BayStatus = 'occupied' | 'empty' | 'unknown';
 
 interface StatusResponse {
   bays: Record<string, BayStatus>;
+  /** Bay categories from the admin registry (General / Staff / OKU). */
+  bay_types?: Record<string, string>;
+}
+
+/** Admin registry type name -> UI bay type. */
+function mapBayType(typeName?: string): BayType {
+  switch ((typeName ?? '').toLowerCase()) {
+    case 'staff':
+      return 'staff';
+    case 'oku':
+      return 'oku';
+    default:
+      return 'general';
+  }
 }
 
 interface OccupancyEvent {
@@ -126,7 +140,7 @@ export function useParkingFeed(apiBase = '') {
           const statusResponse = await fetch(
             `${apiBase}/bays/${location.id}/status`
           );
-          const { bays } = (await statusResponse.json()) as StatusResponse;
+          const { bays, bay_types: bayTypeNames } = (await statusResponse.json()) as StatusResponse;
           if (cancelled) return;
           const lotId = stableLotId(location, mockLot);
           lotIds.set(location.id, lotId);
@@ -139,7 +153,7 @@ export function useParkingFeed(apiBase = '') {
             coords: mockLot?.coords ?? LOT_COORDS[location.name] ?? CAMPUS_CENTER,
             bays: Object.entries(bays).map(([bayId, status]) => ({
               id: bayId,
-              type: 'general' as const,
+              type: mapBayType(bayTypeNames?.[bayId]),
               // 'unknown' (masked/ambiguous bays) renders as not occupied
               // but keeps its status so the layout can show it distinctly.
               isOccupied: status === 'occupied',

@@ -6,7 +6,8 @@ import ParkingGuidePage from "./pages/ParkingGuidePage";
 import LotPage from "./pages/LotPage";
 
 export default function App() {
-  const { lots, secondsAgo, isStale, connectionMode, loading } = useParkingFeed();
+  const { lots, secondsAgo, isStale, connectionMode, loading } =
+    useParkingFeed();
 
   return (
     <div className="min-h-screen flex flex-col bg-[#F7F8F6] text-slate-900">
@@ -15,7 +16,7 @@ export default function App() {
           <div className="flex items-center gap-4">
             <Link to="/" className="flex items-center gap-2.5 text-left">
               <div className="w-7 h-7 rounded-lg bg-[#0B6E4F] text-white font-bold text-sm flex items-center justify-center">
-                P
+                C
               </div>
               <span className="font-bold text-base tracking-tight text-slate-900">
                 CarSpot
@@ -106,12 +107,6 @@ export default function App() {
                   <p className="text-xs text-slate-600">
                     The page you are looking for does not exist.
                   </p>
-                  <Link
-                    to="/"
-                    className="inline-block text-xs font-semibold text-[#0B6E4F] hover:underline"
-                  >
-                    Back to campus map
-                  </Link>
                 </div>
               }
             />
@@ -119,11 +114,9 @@ export default function App() {
         )}
       </main>
 
-      <footer className="border-t border-slate-200/70 px-4 sm:px-8 py-3 text-[10px] text-slate-400">
+      <footer className="px-4 sm:px-8 py-3 text-[10px] text-slate-400">
         <div className="max-w-[1380px] mx-auto flex flex-wrap items-center justify-between gap-2">
-          <span className="uppercase tracking-wider font-medium">
-            CARSPOT / UNIVERSITI SAINS MALAYSIA
-          </span>
+          <span className="uppercase tracking-wider font-medium">CARSPOT</span>
           <span className="flex items-center gap-1">
             <Info className="w-3 h-3" />
             <span>

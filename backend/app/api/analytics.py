@@ -1,13 +1,13 @@
 from datetime import datetime, timedelta, timezone
 
-from fastapi import Query
+from fastapi import APIRouter, Depends, HTTPException, Query
 from app.models import HourlyOccupancySummary
-from fastapi import APIRouter, Depends
 from sqlalchemy.orm import Session
 from sqlalchemy import func, case
 
 from app.database import get_db
-from app.models import Bay, Zone
+from app.models import Bay, Zone, BayState, LocationRecord
+from app.services.bay_registry import bay_types_by_code
 
 router = APIRouter(prefix="/analytics", tags=["analytics"])
 
@@ -170,4 +170,136 @@ def get_hourly_history(
         "period_days": days,
         "zone_id": zone_id,
         "history": history
+    }
+
+
+@router.get("/live")
+def get_live_occupancy(db: Session = Depends(get_db)):
+    """Live occupancy per parking place, from the detection pipeline.
+
+    bay_states holds the last confirmed state per (location, bay); the
+    locations table is synced from locations.json (registry of record).
+    """
+    places = db.query(LocationRecord).order_by(LocationRecord.id).all()
+
+    place_reports = []
+    totals = {"occupied": 0, "empty": 0, "unknown": 0}
+    last_updated = None
+
+    for place in places:
+        rows = (
+            db.query(
+                BayState.status,
+                func.count(BayState.id)
+            )
+            .filter(BayState.location_id == place.id)
+            .group_by(BayState.status)
+            .all()
+        )
+
+        counts = {status: count for status, count in rows}
+        occupied = counts.get("occupied", 0)
+        empty = counts.get("empty", 0)
+        unknown = counts.get("unknown", 0)
+        total = occupied + empty + unknown
+
+        place_last_updated = (
+            db.query(func.max(BayState.updated_at))
+            .filter(BayState.location_id == place.id)
+            .scalar()
+        )
+
+        totals["occupied"] += occupied
+        totals["empty"] += empty
+        totals["unknown"] += unknown
+
+        if place_last_updated is not None and (
+            last_updated is None or place_last_updated > last_updated
+        ):
+            last_updated = place_last_updated
+
+        place_reports.append({
+            "location_id": place.id,
+            "name": place.name,
+            "total_bays": total,
+            "occupied_bays": occupied,
+            "empty_bays": empty,
+            "unknown_bays": unknown,
+            "occupancy_percentage": (
+                round((occupied / total) * 100, 2) if total > 0 else 0
+            ),
+            "last_updated": place_last_updated.isoformat()
+            if place_last_updated else None,
+        })
+
+    total_spaces = (
+        totals["occupied"] + totals["empty"] + totals["unknown"]
+    )
+
+    return {
+        "total_spaces": total_spaces,
+        "occupied_bays": totals["occupied"],
+        "empty_bays": totals["empty"],
+        "unknown_bays": totals["unknown"],
+        "occupancy_percentage": (
+            round((totals["occupied"] / total_spaces) * 100, 2)
+            if total_spaces > 0 else 0
+        ),
+        "last_updated": last_updated.isoformat() if last_updated else None,
+        "places": place_reports,
+    }
+
+
+@router.get("/live/{location_id}")
+def get_live_place_occupancy(
+    location_id: int,
+    db: Session = Depends(get_db)
+):
+    """Live per-bay occupancy of one parking place."""
+    place = db.get(LocationRecord, location_id)
+
+    if place is None:
+        raise HTTPException(status_code=404, detail="Parking place not found")
+
+    rows = (
+        db.query(BayState)
+        .filter(BayState.location_id == place.id)
+        .order_by(BayState.bay_id)
+        .all()
+    )
+
+    bay_types = bay_types_by_code(db, place.name)
+
+    counts = {"occupied": 0, "empty": 0, "unknown": 0}
+    bays = []
+
+    for row in rows:
+        status = row.status if row.status in counts else "unknown"
+        counts[status] += 1
+
+        bays.append({
+            "bay_id": row.bay_id,
+            "status": status,
+            "bay_type": bay_types.get(row.bay_id),
+            "updated_at": row.updated_at.isoformat()
+            if row.updated_at else None,
+        })
+
+    total = len(rows)
+
+    return {
+        "location_id": place.id,
+        "name": place.name,
+        "total_bays": total,
+        "occupied_bays": counts["occupied"],
+        "empty_bays": counts["empty"],
+        "unknown_bays": counts["unknown"],
+        "occupancy_percentage": (
+            round((counts["occupied"] / total) * 100, 2) if total > 0 else 0
+        ),
+        "last_updated": max(
+            (row.updated_at for row in rows if row.updated_at),
+            default=None
+        ).isoformat() if rows else None,
+        "bays": bays,
     }

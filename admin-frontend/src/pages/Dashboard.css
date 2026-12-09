@@ -22,8 +22,24 @@
 }
 
 .demo-label {
-  background: #fef3c7;
-  color: #92400e;
+  background: #fdf8ee;
+  color: #9a6b21;
+  padding: 7px 12px;
+  border-radius: 6px;
+  font-size: 10px;
+  font-weight: bold;
+  letter-spacing: 0.5px;
+}
+
+.heading-badges {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.live-label {
+  background: #e7f2ed;
+  color: #0b6e4f;
   padding: 7px 12px;
   border-radius: 6px;
   font-size: 10px;
@@ -61,13 +77,13 @@
 }
 
 .stat-icon.blue {
-  background: #dbeafe;
-  color: #2563eb;
+  background: #e7f2ed;
+  color: #0b6e4f;
 }
 
 .stat-icon.green {
   background: #dcfce7;
-  color: #16a34a;
+  color: #15803d;
 }
 
 .stat-icon.orange {
@@ -76,8 +92,8 @@
 }
 
 .stat-icon.purple {
-  background: #f3e8ff;
-  color: #9333ea;
+  background: #fdf8ee;
+  color: #9a6b21;
 }
 
 .stat-info p {
@@ -191,11 +207,15 @@
 }
 
 .occupied-dot {
-  background: #2563eb;
+  background: #0b6e4f;
 }
 
 .available-dot {
-  background: #e2e8f0;
+  background: #cbe0d6;
+}
+
+.unknown-dot {
+  background: #94a3b8;
 }
 
 /* Parking Lots */
@@ -232,7 +252,7 @@
 
 .progress-fill {
   height: 100%;
-  background: #2563eb;
+  background: #0b6e4f;
   border-radius: 10px;
 }
 
@@ -293,8 +313,42 @@
 }
 
 .activity-badge.exited {
-  background: #dbeafe;
-  color: #1d4ed8;
+  background: #e7f2ed;
+  color: #0b6e4f;
+}
+
+/* Admin Registry Card */
+
+.registry-stats {
+  display: flex;
+  gap: 18px;
+  flex-wrap: wrap;
+}
+
+.registry-stat {
+  flex: 1;
+  min-width: 160px;
+  background: #f8fafc;
+  border: 1px solid #e5e9e3;
+  border-radius: 10px;
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.registry-stat span {
+  color: #64748b;
+  font-size: 12px;
+}
+
+.registry-stat strong {
+  font-size: 22px;
+}
+
+.registry-stat small {
+  color: #94a3b8;
+  font-size: 10px;
 }
 
 /* Responsive */

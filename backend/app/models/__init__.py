@@ -193,3 +193,18 @@ class HourlyOccupancySummary(AdminBase):
     hour_start = mapped_column(DateTime(timezone=True), nullable=False)
     occupied_minutes = mapped_column(Integer, nullable=False, server_default=text("0"))
     available_minutes = mapped_column(Integer, nullable=False, server_default=text("0"))
+
+
+# 8. Administration settings (single row, id = 1, for the admin portal)
+class SystemSetting(AdminBase):
+    __tablename__ = "system_settings"
+
+    id = mapped_column(BigInteger, Identity(always=True), primary_key=True)
+    occupancy_threshold = mapped_column(Integer, nullable=False, server_default=text("80"))
+    long_occupancy_limit_hours = mapped_column(Integer, nullable=False, server_default=text("4"))
+    email_notifications = mapped_column(Boolean, nullable=False, server_default=text("true"))
+    violation_notifications = mapped_column(Boolean, nullable=False, server_default=text("true"))
+    system_notifications = mapped_column(Boolean, nullable=False, server_default=text("false"))
+    updated_at = mapped_column(
+        DateTime(timezone=True), nullable=False, server_default=text("NOW()")
+    )

@@ -15,7 +15,7 @@ export default function ParkingGuidePage() {
           </p>
         </div>
         <div className="p-3.5 rounded-xl bg-amber-50/70 border border-amber-200/80">
-          <p className="font-bold text-amber-800">Reserved Bays</p>
+          <p className="font-bold text-amber-800">Staff Bays</p>
           <p className="text-slate-600 mt-1">
             Strictly for designated staff or official permit holders.
           </p>

@@ -1,10 +1,9 @@
-
 import { NavLink } from "react-router-dom";
 
 const navigation = [
   { name: "Dashboard", path: "/", icon: "▦" },
   { name: "Parking Management", path: "/parking", icon: "🅿" },
-  { name: "Analytics", path: "/analytics", icon: "▥" },
+  // { name: "Analytics", path: "/analytics", icon: "▥" },
   { name: "Violations", path: "/violations", icon: "⚠" },
   { name: "Settings", path: "/settings", icon: "⚙" },
 ];

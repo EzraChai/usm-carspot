@@ -76,8 +76,8 @@
 }
 
 .settings-field input:focus {
-  border-color: #3b82f6;
-  box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+  border-color: #0b6e4f;
+  box-shadow: 0 0 0 3px rgba(11, 110, 79, 0.1);
 }
 
 .settings-field small {
@@ -124,7 +124,7 @@
 .notification-option input {
   width: 18px;
   height: 18px;
-  accent-color: #2563eb;
+  accent-color: #0b6e4f;
   cursor: pointer;
 }
 
@@ -162,8 +162,21 @@
 }
 
 .integration-status {
-  color: #d97706 !important;
+  color: #9a6b21 !important;
   font-weight: 600;
+}
+
+.integration-status.ok {
+  color: #0b6e4f !important;
+}
+
+.integration-status.issue {
+  color: #b91c1c !important;
+}
+
+.settings-loading {
+  color: #64748b;
+  font-size: 14px;
 }
 
 .settings-footer {
@@ -182,7 +195,7 @@
   padding: 11px 22px;
   border: none;
   border-radius: 8px;
-  background: #2563eb;
+  background: #0b6e4f;
   color: white;
   font-size: 14px;
   font-weight: 600;
@@ -190,7 +203,7 @@
 }
 
 .save-settings-button:hover {
-  background: #1d4ed8;
+  background: #09583f;
 }
 
 @media (max-width: 700px) {

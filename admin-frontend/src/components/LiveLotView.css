@@ -1,0 +1,355 @@
+.lot-view {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.lot-view-header {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.lot-view-header h2 {
+  font-size: 21px;
+  margin: 0;
+}
+
+.lot-view-header p {
+  color: #64748b;
+  font-size: 13px;
+  margin: 4px 0 0;
+}
+
+.lot-back-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  align-self: flex-start;
+  padding: 8px 14px;
+  border: 1px solid #cbe0d6;
+  border-radius: 7px;
+  background: white;
+  color: #0b6e4f;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.lot-back-btn:hover {
+  background: #e7f2ed;
+}
+
+.icon-back {
+  width: 14px;
+  height: 14px;
+}
+
+.lot-loading,
+.lot-no-bays {
+  background: white;
+  border: 1px solid #e5e9e3;
+  border-radius: 12px;
+  padding: 40px;
+  text-align: center;
+  color: #94a3b8;
+  font-size: 13px;
+}
+
+.lot-view-grid {
+  display: grid;
+  grid-template-columns: 1fr 2.5fr;
+  gap: 20px;
+  align-items: start;
+}
+
+/* Availability summary card */
+
+.lot-summary {
+  background: white;
+  border: 1px solid #e5e9e3;
+  border-radius: 12px;
+  padding: 22px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.lot-summary-label {
+  font-size: 11px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.8px;
+  color: #94a3b8;
+}
+
+.lot-summary-count {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+}
+
+.lot-summary-count strong {
+  font-size: 38px;
+  color: #0b6e4f;
+  line-height: 1;
+}
+
+.lot-summary-count span {
+  font-size: 18px;
+  color: #94a3b8;
+}
+
+.lot-summary > p {
+  color: #64748b;
+  font-size: 12px;
+}
+
+.lot-summary-progress {
+  height: 8px;
+  background: #e5e9e3;
+  border-radius: 10px;
+  overflow: hidden;
+  margin-top: 6px;
+}
+
+.lot-summary-progress-fill {
+  height: 100%;
+  background: #0b6e4f;
+  border-radius: 10px;
+  transition: width 0.3s ease;
+}
+
+.lot-occupancy {
+  margin: 0;
+  font-weight: 600;
+  color: #334155;
+  font-size: 13px;
+}
+
+.lot-summary-live {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  margin-top: 10px;
+  padding-top: 14px;
+  border-top: 1px solid #edf1f5;
+  color: #94a3b8;
+  font-size: 11px;
+}
+
+.icon-live {
+  width: 12px;
+  height: 12px;
+  color: #0b6e4f;
+}
+
+/* Parking layout */
+
+.lot-layout {
+  background: white;
+  border: 1px solid #e5e9e3;
+  border-radius: 12px;
+  padding: 22px;
+}
+
+.lot-layout-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.lot-layout-heading h3 {
+  margin: 0;
+  font-size: 15px;
+}
+
+.lot-layout-note {
+  color: #94a3b8;
+  font-size: 11px;
+}
+
+.lot-aisle {
+  margin: 12px 0;
+  padding: 8px 16px;
+  border-radius: 8px;
+  background: #f1f5f9;
+  color: #64748b;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 1px;
+  display: flex;
+  justify-content: space-between;
+}
+
+.lot-row {
+  display: flex;
+  flex-direction: row-reverse;
+  flex-wrap: nowrap;
+  gap: 10px;
+  margin: 10px 0;
+}
+
+.lot-bay {
+  flex: 1;
+  min-width: 0;
+  padding: 10px;
+  border-radius: 12px;
+  border: 1px solid #cbe0d6;
+  background: white;
+  text-align: center;
+  transition: all 0.2s ease;
+}
+
+.lot-bay.free {
+  border: 1.5px solid #0b6e4f;
+  box-shadow: 0 1px 2px rgba(11, 110, 79, 0.1);
+}
+
+.lot-bay.occupied {
+  background: #f1f5f9;
+  border-color: #e2e8f0;
+  opacity: 0.75;
+}
+
+.lot-bay.unknown {
+  background: #f8fafc;
+  border: 1px dashed #cbd5e1;
+}
+
+.lot-bay-id {
+  font-size: 12px;
+  font-weight: bold;
+  color: #1e293b;
+}
+
+.lot-bay-icon {
+  margin: 8px 0;
+  display: flex;
+  justify-content: center;
+}
+
+.lot-bay-icon svg {
+  width: 20px;
+  height: 20px;
+}
+
+.icon-free {
+  color: #0b6e4f;
+}
+
+.icon-occupied,
+.icon-unknown {
+  color: #94a3b8;
+}
+
+.lot-bay-status {
+  font-size: 11px;
+  font-weight: 600;
+  color: #64748b;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.lot-bay-status.free {
+  color: #0b6e4f;
+}
+
+.lot-bay-status.unknown {
+  color: #94a3b8;
+}
+
+/* Bay type badge */
+
+.lot-bay-type {
+  margin-top: 6px;
+  padding: 2px 6px;
+  border-radius: 5px;
+  background: #f1f5f9;
+  color: #475569;
+  font-size: 10px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.4px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.lot-bay-type.staff {
+  background: #fdf8ee;
+  color: #9a6b21;
+}
+
+.lot-bay-type.oku {
+  background: #eff6ff;
+  color: #1d4ed8;
+}
+
+/* Type breakdown in the summary card */
+
+.lot-type-breakdown {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-top: 10px;
+  padding-top: 14px;
+  border-top: 1px solid #edf1f5;
+}
+
+.lot-type-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 12px;
+}
+
+.lot-type-name {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  color: #64748b;
+  font-weight: 500;
+}
+
+.lot-type-row strong {
+  color: #1e293b;
+}
+
+.type-icon {
+  width: 14px;
+  height: 14px;
+}
+
+.type-icon.general {
+  color: #0b6e4f;
+}
+
+.type-icon.staff {
+  color: #9a6b21;
+}
+
+.type-icon.oku {
+  color: #1d4ed8;
+}
+
+/* Responsive */
+
+@media (max-width: 1000px) {
+  .lot-view-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 600px) {
+  .lot-row {
+    flex-wrap: wrap;
+  }
+
+  .lot-bay {
+    flex: 1 1 calc(33% - 8px);
+  }
+}

@@ -6,6 +6,7 @@ from fastapi import APIRouter, HTTPException
 from fastapi.responses import StreamingResponse
 
 from app.database import engine as database_engine
+from app.services.bay_registry import bay_types_for_location
 from app.services.detector import available_maps
 from app.services.locations import get_location, list_locations
 from app.services.occupancy_monitor import get_monitor
@@ -65,6 +66,9 @@ async def bay_status(location_id: int):
         "video": monitor.video_path.name,
         "seconds": round(monitor.current_seconds, 1),
         "bays": monitor.snapshot(),
+        # Bay categories from the admin registry (General / Staff / OKU),
+        # keyed by bay code. Empty when the registry has no match.
+        "bay_types": bay_types_for_location(location.name),
         # Compatibility note: occupancy is served even when alignment is
         # degraded, but never silently - the flag below lets operators (and
         # clients) distrust the states until the camera is re-calibrated.

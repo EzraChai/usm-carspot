@@ -10,6 +10,7 @@ from app.api.bays import router as bays_router
 from app.api.parking_bays import router as parking_bays_router
 from app.api.analytics import router as analytics_router
 from app.api.violations import router as violations_router
+from app.api.settings import router as settings_router
 
 from app.database import engine
 from app.rate_limit import RateLimitMiddleware
@@ -59,6 +60,7 @@ app.include_router(zones_router)
 app.include_router(parking_bays_router)
 app.include_router(analytics_router)
 app.include_router(violations_router)
+app.include_router(settings_router)
 
 
 @app.get("/health")

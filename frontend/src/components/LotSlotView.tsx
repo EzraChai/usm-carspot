@@ -1,10 +1,8 @@
-import { Link } from "react-router-dom";
 import {
-  ArrowLeft,
+  Briefcase,
   Car,
   CheckCircle2,
   Accessibility,
-  ShieldAlert,
   EyeOff,
 } from "lucide-react";
 import type { BayType, ParkingBay, ParkingLot } from "../data/mockParkingData";
@@ -71,7 +69,7 @@ export default function LotSlotView({ lot }: LotSlotViewProps) {
   };
 
   const general = countByType("general");
-  const reserved = countByType("reserved");
+  const staff = countByType("staff");
   const oku = countByType("oku");
 
   const rows = groupBaysByRow(lot.bays);
@@ -124,12 +122,6 @@ export default function LotSlotView({ lot }: LotSlotViewProps) {
   return (
     <div className="space-y-5">
       <div>
-        <Link
-          to="/"
-          className="text-xs font-medium text-[#0B6E4F] hover:underline flex items-center gap-1 mb-1"
-        >
-          <ArrowLeft className="w-3.5 h-3.5" /> Back to campus map
-        </Link>
         <h2 className="text-2xl font-bold text-slate-900">{lot.name}</h2>
         <p className="text-xs text-slate-500">{lot.zone} · USM Main Campus</p>
       </div>
@@ -160,11 +152,10 @@ export default function LotSlotView({ lot }: LotSlotViewProps) {
               </div>
               <div className="flex justify-between items-center">
                 <span className="text-slate-600 font-medium flex items-center gap-1">
-                  <ShieldAlert className="w-3.5 h-3.5 text-amber-600" />{" "}
-                  Reserved
+                  <Briefcase className="w-3.5 h-3.5 text-amber-700" /> Staff
                 </span>
                 <span className="font-bold text-slate-900">
-                  {reserved.free} / {reserved.total}
+                  {staff.free} / {staff.total}
                 </span>
               </div>
               <div className="flex justify-between items-center">

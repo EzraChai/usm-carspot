@@ -1,4 +1,4 @@
-export type BayType = 'general' | 'reserved' | 'oku';
+export type BayType = 'general' | 'staff' | 'oku';
 /** Live occupancy status from the backend; sample data has no status. */
 export type BayStatus = 'occupied' | 'empty' | 'unknown';
 
@@ -32,14 +32,14 @@ const makeBays = (
   prefix: string,
   total: number,
   occupiedSet: Set<number>,
-  reservedIndices: number[] = [],
+  staffIndices: number[] = [],
   okuIndices: number[] = []
 ): ParkingBay[] =>
   Array.from({ length: total }, (_, idx) => {
     const num = idx + 1;
     const id = `${prefix}${String(num).padStart(2, '0')}`;
     let type: BayType = 'general';
-    if (reservedIndices.includes(num)) type = 'reserved';
+    if (staffIndices.includes(num)) type = 'staff';
     if (okuIndices.includes(num)) type = 'oku';
 
     return {

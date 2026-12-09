@@ -1,5 +1,7 @@
 
+import { useEffect, useState } from "react";
 import { useLocation } from "react-router-dom";
+import { getSystemStatus } from "../services/api";
 
 const pageTitles = {
   "/": "Dashboard",
@@ -13,6 +15,36 @@ function Topbar() {
   const location = useLocation();
   const title = pageTitles[location.pathname] || "Dashboard";
 
+  const [status, setStatus] = useState({
+    api: null,
+    database: null,
+  });
+
+  useEffect(() => {
+    let cancelled = false;
+
+    getSystemStatus()
+      .then((result) => {
+        if (!cancelled) {
+          setStatus({
+            api: result.api,
+            database: result.database,
+          });
+        }
+      })
+      .catch(() => {
+        if (!cancelled) {
+          setStatus({ api: false, database: false });
+        }
+      });
+
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  const allOk = status.api && status.database;
+
   return (
     <header className="topbar">
       <div>
@@ -22,8 +54,14 @@ function Topbar() {
 
       <div className="topbar-right">
         <div className="system-status">
-          <span className="status-dot"></span>
-          System Online
+          <span
+            className={`status-dot ${allOk ? "" : "offline"}`}
+          ></span>
+          {allOk
+            ? "System Online"
+            : status.api === null
+              ? "Checking..."
+              : "System Issues"}
         </div>
 
         <div className="topbar-avatar">A</div>

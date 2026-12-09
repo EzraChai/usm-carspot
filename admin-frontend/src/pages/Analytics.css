@@ -109,7 +109,7 @@
 
 .occupancy-line {
   fill: none;
-  stroke: #2563eb;
+  stroke: #0b6e4f;
   stroke-width: 3;
   stroke-linecap: round;
   stroke-linejoin: round;
@@ -117,7 +117,7 @@
 
 .chart-point {
   fill: white;
-  stroke: #2563eb;
+  stroke: #0b6e4f;
   stroke-width: 2;
 }
 
@@ -165,7 +165,7 @@
 
 .bar-fill {
   width: 100%;
-  background: #3b82f6;
+  background: #0b6e4f;
   border-radius: 6px 6px 0 0;
   transition: height 0.3s ease;
 }
@@ -190,7 +190,7 @@
   height: 165px;
   border-radius: 50%;
   background: conic-gradient(
-    #3b82f6 0% 63%,
+    #0b6e4f 0% 63%,
     #22c55e 63% 100%
   );
   display: flex;
@@ -246,7 +246,7 @@
 }
 
 .occupied-dot {
-  background: #3b82f6;
+  background: #0b6e4f;
 }
 
 .available-dot {
@@ -286,12 +286,12 @@
 
 .zone-progress-fill {
   height: 100%;
-  background: #3b82f6;
+  background: #0b6e4f;
   border-radius: 20px;
 }
 
 .zone-progress-fill.high-occupancy {
-  background: #f59e0b;
+  background: #9a6b21;
 }
 
 .analytics-disclaimer {
