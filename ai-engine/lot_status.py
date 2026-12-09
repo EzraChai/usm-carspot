@@ -1,13 +1,17 @@
 """Report available marked car bays for the fixed clip-4 camera."""
 import argparse
 import json
+import sys
 from pathlib import Path
 
 import cv2
 from ultralytics import YOLO
 
-from occupancy_filter import OccupancyFilter
-from run_video import find_occupied_bays, load_bays
+from drift_check import AlignmentMonitor
+from occupancy_filter import OccupancyFilter, RecentOccupancy
+from run_video import (find_occupied_bays, inference_confidence, load_anchor_height,
+                       load_bay_confidence, load_bays, load_centered_coverage,
+                       load_grace_samples, load_model)
 
 ROOT = Path(__file__).resolve().parent
 MAP = ROOT / "configs" / "lot-clip4.json"
@@ -26,11 +30,19 @@ def snapshot(filters):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--video", type=Path, default=ROOT / "data/clip4.mp4")
+    parser.add_argument("--backend", choices=["torch", "onnx"], default="torch",
+                        help="Inference backend (default: PyTorch; onnx falls back to PyTorch on failure)")
     args = parser.parse_args()
     bays = load_bays(MAP)
+    anchor_height = load_anchor_height(MAP)
+    grace_samples = load_grace_samples(MAP)
+    centered_coverage = load_centered_coverage(MAP)
+    bay_confidence = load_bay_confidence(MAP)
     active = {k: v for k, v in bays.items() if k not in MASKED}
     trackers = {k: OccupancyFilter() for k in bays}
-    model = YOLO(str(ROOT / "yolov8n.pt"))
+    recent = RecentOccupancy(grace_samples)
+    alignment = AlignmentMonitor(bays, anchor_height=anchor_height)
+    model = load_model(args.backend)
     cap = cv2.VideoCapture(str(args.video))
     try:
         fps = cap.get(cv2.CAP_PROP_FPS)
@@ -49,9 +61,16 @@ def main():
             ok, frame = cap.retrieve()
             if not ok:
                 raise RuntimeError(f"Unreadable sample at {t:.1f}s")
-            boxes = model.predict(frame, imgsz=1280, classes=[2, 5, 7], verbose=False)[0].boxes.xyxy.cpu().numpy()
-            previous = {k for k in active if trackers[k].stable}
-            present = find_occupied_bays(boxes, active, previous)
+            result = model.predict(frame, imgsz=1280,
+                                   conf=inference_confidence(bay_confidence),
+                                   classes=[2, 5, 7], verbose=False)[0]
+            boxes = result.boxes.xyxy.cpu().numpy()
+            alignment.observe(t, boxes, result.boxes.conf.cpu().numpy())
+            previous = recent.eligible() & set(active)
+            present = find_occupied_bays(boxes, active, previous, anchor_height,
+                                         centered_coverage, bay_confidence,
+                                         result.boxes.conf.cpu().numpy())
+            recent.update(present)
             for k in active:
                 trackers[k].update(k in present)
             result = snapshot(trackers)
@@ -60,6 +79,12 @@ def main():
                 last = result
         if not sample:
             raise ValueError("No video samples")
+        calibration = alignment.status()
+        identity = calibration.get("identity_mean_offset")
+        print(f"calibration: {calibration['status']} (in-bay {calibration['tracks_in_bay']}/"
+              f"{calibration['tracks_near_map']} persistent tracks, ratio {calibration['ratio']}"
+              + (f", identity offset {identity:+.3f}" if identity is not None else "") + ")",
+              file=sys.stderr)
     finally:
         cap.release()
 

@@ -100,40 +100,61 @@ the list of configured ids.
 
 ## How detection works
 
-`app/services/detector.py` runs YOLOv8n (classes=[2], cars only) at 2
-samples/second and matches each car box to a bay:
+Detection runs the **validated CarSpot AI engine** (`ai-engine/`), imported
+directly - nothing is reimplemented here:
 
-1. Box covers ≥ 70% of the bay polygon.
-2. The box rises well above the bay's far (top) line — rejects cars in rows
-   or lanes behind the bay.
-3. The car claims the bay whose polygon contains its ground-contact point
-   (bottom-center, lifted 10% of box height). Failing that, a wide box that
-   spans ≥ 82% of the bay's width and is centered on it (merged detections)
-   also matches — this separates near-row cars from far-row bleed.
+- `app/services/ai_engine.py` puts the engine on `sys.path` and re-exports
+  `run_video`'s matcher, `OccupancyFilter`/`RecentOccupancy`,
+  `AlignmentMonitor`, and the per-camera TOML settings loader
+  (anchor height, centered coverage, per-bay confidence floors, grace
+  samples, masked bays).
+- One shared YOLOv8n model serves every monitor; predictions are serialised
+  by a lock (ultralytics predictor state is not thread-safe). The backend is
+  selected with `AI_BACKEND` (`torch` default, `onnx` optional, automatic
+  PyTorch fallback with a stderr warning).
+- The monitor loop samples at 2/s, feeds the engine matcher (per-bay
+  confidence floors applied there), confirms states with the 3-sample
+  temporal filter, keeps a 6-sample manoeuvre grace, tracks camera alignment
+  continuously, and paces events to the video clock. Masked bays (`masked_bays`
+  in the map's TOML) stay `unknown`.
 
-Camera shake jitters boxes around these thresholds, so
-`app/services/occupancy_monitor.py` debounces: a status must repeat for 3
-consecutive samples (~1.5s) before `initial`/`changed` is confirmed. The
-monitor is also paced to the video clock — events are emitted when wall
-time reaches their video timestamp.
+Camera shake jitters boxes around thresholds, so a status must repeat for 3
+consecutive samples (~1.5s) before `initial`/`changed` is confirmed. Each
+(video, map) pair has one shared monitor, so `/status` and every SSE client
+see the same timeline. When the clip ends the monitor emits `done`, releases
+the video and leaves the registry; the next request starts a fresh run.
 
-Each (video, map) pair has one shared monitor, so `/status` and every SSE
-client see the same timeline. When the clip ends the monitor finishes and
-the next request starts a fresh run.
+### Camera alignment policy
+
+Every confirmed state is served with an `alignment` block (`status`, in-map
+ratio, bay-identity offset, evidence sufficiency, last check). Occupancy is
+**served but flagged** when alignment degrades to `warning`/`unreliable` -
+never silently trusted, never hidden. Masked bays are never reported as
+empty, and unreadable frames hold state instead of emitting empty events.
+
+### Persistence
+
+Confirmed transitions, current bay states, locations and camera alignment are
+persisted through SQLAlchemy (`app/models/`, `app/services/persistence.py`)
+in one transaction per transition; replayed clips never duplicate history
+(unique constraint on location/bay/event/video-seconds). A database outage
+degrades to memory-only serving - the SSE stream keeps working.
 
 ## Layout
 
 ```
 app/
-  main.py                    # app setup, health routes, router
-  api/bays.py                # location-scoped routes
+  main.py                    # app setup, health routes, router, DB init
+  api/bays.py                # location-scoped routes (+ alignment reporting)
   services/
-    detector.py              # YOLO + bay matching (thread-safe)
-    occupancy_monitor.py     # paced video loop, debounce, SSE broadcast
+    ai_engine.py             # bridge to the validated ai-engine package
+    detector.py              # thin façade (map discovery, shared model)
+    occupancy_monitor.py     # paced video loop, engine matcher, SSE, persist
     locations.py             # locations.json registry
+    persistence.py           # occupancy history + alignment persistence
+  models/__init__.py         # SQLAlchemy models
   database.py                # SQLAlchemy engine
 locations.json               # one entry per camera/place
-yolov8n.pt                   # model weights (gitignored)
 ```
 
 ## Rate limits
@@ -155,9 +176,10 @@ share a bucket.
 
 | Env var | Default | Purpose |
 | --- | --- | --- |
-| `DATABASE_URL` | — | Postgres connection (required at import) |
+| `DATABASE_URL` | — | Postgres connection (required at import; SQLite works too) |
 | `LOCATIONS_CONFIG` | `backend/locations.json` | Locations registry path |
-| `AI_ENGINE_DIR` | sibling `ai-engine/` | Where bay maps are read from |
+| `AI_ENGINE_DIR` | sibling `ai-engine/` | Where bay maps and the engine live |
+| `AI_BACKEND` | `torch` | Inference backend: `torch` or `onnx` (falls back to PyTorch) |
 | `RATE_LIMIT_DISABLED` | `0` | Set `1` to disable rate limiting |
 | `RATE_LIMIT_PER_MINUTE` | `60` | Default bucket limit |
 | `RATE_LIMIT_EVENTS_PER_MINUTE` | `30` | SSE connect limit |

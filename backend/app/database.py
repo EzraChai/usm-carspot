@@ -11,9 +11,11 @@ DATABASE_URL = os.getenv("DATABASE_URL")
 if not DATABASE_URL:
     raise RuntimeError("DATABASE_URL is missing")
 
-engine = create_engine(
-    DATABASE_URL,
-    pool_pre_ping=True,
-    pool_size=5,
-    max_overflow=2
-)
+# SQLite (tests, local runs) uses its own pooling and rejects these options.
+_pool_args = {} if DATABASE_URL.startswith("sqlite") else {
+    "pool_pre_ping": True,
+    "pool_size": 5,
+    "max_overflow": 2,
+}
+
+engine = create_engine(DATABASE_URL, **_pool_args)

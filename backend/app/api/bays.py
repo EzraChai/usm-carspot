@@ -5,6 +5,7 @@ import time
 from fastapi import APIRouter, HTTPException
 from fastapi.responses import StreamingResponse
 
+from app.database import engine as database_engine
 from app.services.detector import available_maps
 from app.services.locations import get_location, list_locations
 from app.services.occupancy_monitor import get_monitor
@@ -31,7 +32,8 @@ def _get_monitor_or_error(location_id: int):
     if not location.video.is_file():
         raise HTTPException(status_code=404, detail=f"Video not found: {location.video}")
     try:
-        return location, get_monitor(location.video, location.map_name)
+        return location, get_monitor(location.video, location.map_name,
+                                     location=location, persist_engine=database_engine)
     except FileNotFoundError as exc:
         raise HTTPException(status_code=404, detail=str(exc)) from exc
     except ValueError as exc:
@@ -59,6 +61,10 @@ async def bay_status(location_id: int):
         "video": monitor.video_path.name,
         "seconds": round(monitor.current_seconds, 1),
         "bays": monitor.snapshot(),
+        # Compatibility note: occupancy is served even when alignment is
+        # degraded, but never silently - the flag below lets operators (and
+        # clients) distrust the states until the camera is re-calibrated.
+        "alignment": monitor.alignment_info(),
     }
 
 
@@ -79,6 +85,8 @@ async def stream_events(location_id: int):
                     "location": {"id": location.id, "name": location.name},
                     "video": monitor.video_path.name,
                     "bays": list(monitor.bays),
+                    "masked_bays": sorted(monitor.masked_bays),
+                    "alignment": monitor.alignment_info(),
                 },
             )
             yield "retry: 3000\n\n"
