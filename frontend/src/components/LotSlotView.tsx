@@ -2,7 +2,11 @@ import {
   Briefcase,
   Car,
   CheckCircle2,
-  Accessibility,
+  Bookmark,
+  ArrowRight,
+  ArrowDown,
+  ArrowLeft,
+  ArrowUp,
   EyeOff,
 } from "lucide-react";
 import type { BayType, ParkingBay, ParkingLot } from "../data/mockParkingData";
@@ -47,9 +51,36 @@ function groupBaysByRow(bays: ParkingBay[]): [string, ParkingBay[]][] {
     ]);
 }
 
-function Aisle() {
+function Aisle({
+  entrance = false,
+  returnLane = false,
+}: {
+  entrance?: boolean;
+  returnLane?: boolean;
+}) {
   return (
-    <div className="my-4 py-2 px-4 rounded-lg bg-slate-100 text-[11px] font-semibold text-slate-500 flex justify-between tracking-wider">
+    <div
+      className={`flex min-h-12 items-center gap-2 border-y border-slate-200 bg-white px-4 py-2 text-[11px] font-semibold tracking-wider text-slate-500 ${
+        entrance ? "-ml-12 w-[calc(100%+3rem)]" : ""
+      }`}
+    >
+      {entrance && (
+        <span
+          className="inline-flex shrink-0 items-center gap-1.5 rounded-md bg-[#0B6E4F] px-3 py-1.5 text-[11px] font-bold tracking-wider text-white shadow-sm"
+          role="img"
+          aria-label="Entrance, traffic moves right"
+          title="Entrance"
+        >
+          <ArrowRight className="h-7 w-7 stroke-[3]" aria-hidden="true" />
+          <span>ENTRANCE</span>
+        </span>
+      )}
+      {returnLane && (
+        <ArrowLeft
+          className="h-6 w-6 shrink-0 text-slate-400"
+          aria-hidden="true"
+        />
+      )}
       <span>ONE-WAY DRIVE AISLE</span>
     </div>
   );
@@ -77,6 +108,7 @@ export default function LotSlotView({ lot }: LotSlotViewProps) {
   const renderBayCard = (bay: ParkingBay) => {
     const isUnknown = bay.status === "unknown";
     const isFree = !bay.isOccupied && !isUnknown;
+    const isStaff = bay.type === "staff";
     return (
       <div
         key={bay.id}
@@ -86,19 +118,33 @@ export default function LotSlotView({ lot }: LotSlotViewProps) {
         className={`p-2.5 rounded-xl border text-center transition-all flex-1 min-w-0 ${
           isUnknown
             ? "bg-slate-50 border-dashed border-slate-300"
+            : isStaff
+              ? `bg-yellow-100 border-2 ${
+                  isFree ? "border-emerald-600 shadow-xs" : "border-rose-500"
+                }`
             : isFree
-              ? "bg-white border-[#0B6E4F] shadow-xs"
-              : "bg-slate-100 border-slate-200 opacity-75"
+              ? "bg-emerald-100 border-2 border-emerald-600 shadow-xs"
+              : "bg-rose-100 border-2 border-rose-500"
         }`}
       >
-        <div className="text-xs font-bold text-slate-800">{bay.id}</div>
+        <div
+          className={`text-xs font-bold ${
+            isUnknown
+              ? "text-slate-800"
+              : isFree
+                ? "text-emerald-900"
+                : "text-rose-900"
+          }`}
+        >
+          {bay.id}
+        </div>
         <div className="my-2 flex justify-center">
           {isUnknown ? (
             <EyeOff className="w-5 h-5 text-slate-400" />
           ) : isFree ? (
-            <CheckCircle2 className="w-5 h-5 text-[#0B6E4F]" />
+            <CheckCircle2 className="w-5 h-5 text-emerald-700" />
           ) : (
-            <Car className="w-5 h-5 text-slate-400" />
+            <Car className="w-5 h-5 text-rose-700" />
           )}
         </div>
         <div
@@ -106,14 +152,20 @@ export default function LotSlotView({ lot }: LotSlotViewProps) {
             isUnknown
               ? "text-slate-400"
               : isFree
-                ? "text-[#0B6E4F]"
-                : "text-slate-500"
+                ? "text-emerald-800"
+                : "text-rose-800"
           }`}
         >
           {isUnknown ? "Unknown" : isFree ? "Available" : "Occupied"}
         </div>
-        <div className="mt-1.5 text-[10px] uppercase tracking-wide px-1.5 py-0.5 rounded bg-slate-100 text-slate-600 truncate">
-          {bay.type}
+        <div
+          className={`mt-1.5 text-[10px] uppercase tracking-wide px-1.5 py-0.5 rounded truncate ${
+            isStaff
+              ? "bg-yellow-200 text-yellow-950"
+              : "bg-slate-100 text-slate-600"
+          }`}
+        >
+          {bay.type === "oku" ? "reserved" : bay.type}
         </div>
       </div>
     );
@@ -160,8 +212,7 @@ export default function LotSlotView({ lot }: LotSlotViewProps) {
               </div>
               <div className="flex justify-between items-center">
                 <span className="text-slate-600 font-medium flex items-center gap-1">
-                  <Accessibility className="w-3.5 h-3.5 text-blue-600" /> OKU
-                  (accessible)
+                  <Bookmark className="w-3.5 h-3.5 text-blue-600" /> Reserved
                 </span>
                 <span className="font-bold text-slate-900">
                   {oku.free} / {oku.total}
@@ -178,23 +229,50 @@ export default function LotSlotView({ lot }: LotSlotViewProps) {
             </h3>
           </div>
 
-          {/* Physical layout, top to bottom: drive aisle, B row, A row,
-              drive aisle, L row. Bay 01 of each row starts at the right. */}
-          <Aisle />
-          {rows.map(([prefix, group], index) => {
-            const previous = index > 0 ? rows[index - 1][0] : undefined;
-            const aisleBetween = previous === "A" && prefix === "L";
-            return (
-              <div key={prefix}>
-                {aisleBetween && <Aisle />}
-                {/* One line per row, numbered from the right; bay cards
-                    flex to share the row so the row never overflows. */}
-                <div className="flex flex-row-reverse flex-nowrap my-2.5 gap-2.5">
-                  {group.map((bay) => renderBayCard(bay))}
-                </div>
+          {/* Road runs right across the top, down the right side, then left
+              between the A and L rows. Bay 01 of each row starts at the right. */}
+          <div className="relative my-4">
+            <div className="relative z-10 px-12">
+              <Aisle entrance />
+              {rows
+                .filter(([prefix]) => prefix !== "L")
+                .map(([prefix, group]) => (
+                  <div
+                    key={prefix}
+                    className="flex flex-row-reverse flex-nowrap my-2.5 gap-2.5"
+                  >
+                    {group.map((bay) => renderBayCard(bay))}
+                  </div>
+                ))}
+              <Aisle returnLane />
+            </div>
+            <div
+              className="pointer-events-none absolute inset-y-0 left-0 z-0 flex w-12 items-center justify-center rounded-l-lg border border-slate-200 bg-white"
+              role="img"
+              aria-label="Road continues up to the entrance"
+            >
+              <span className="absolute inset-y-0 left-1/2 border-l-2 border-dashed border-slate-300" />
+              <ArrowUp className="relative z-10 h-7 w-7 text-slate-400" aria-hidden="true" />
+            </div>
+            <div
+              className="pointer-events-none absolute inset-y-0 right-0 z-0 flex w-12 items-center justify-center rounded-r-lg border border-slate-200 bg-white"
+              role="img"
+              aria-label="Road continues down to the return lane"
+            >
+              <span className="absolute inset-y-0 left-1/2 border-l-2 border-dashed border-slate-300" />
+              <ArrowDown className="relative z-10 h-7 w-7 text-slate-400" aria-hidden="true" />
+            </div>
+          </div>
+          {rows
+            .filter(([prefix]) => prefix === "L")
+            .map(([prefix, group]) => (
+              <div
+                key={prefix}
+                className="flex flex-row-reverse flex-nowrap my-2.5 gap-2.5"
+              >
+                {group.map((bay) => renderBayCard(bay))}
               </div>
-            );
-          })}
+            ))}
         </div>
       </div>
     </div>

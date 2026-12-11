@@ -8,7 +8,7 @@ import {
   Plus,
   Minus,
   LocateFixed,
-  Accessibility,
+  Bookmark,
 } from "lucide-react";
 import { USM_CENTER, USM_BOUNDS } from "../data/mockParkingData";
 import type { ParkingLot } from "../data/mockParkingData";
@@ -264,9 +264,9 @@ export default function CampusMapView({
         </div>
 
         <div className="p-3.5 rounded-2xl bg-white border border-slate-200/80 flex items-start gap-2.5 text-[11px] text-slate-500 leading-relaxed">
-          <Accessibility className="w-4 h-4 text-slate-400 shrink-0 mt-0.5" />
+          <Bookmark className="w-4 h-4 text-slate-400 shrink-0 mt-0.5" />
           <span>
-            General, staff and OKU bays are shown in each area&apos;s slot
+            General, staff and reserved bays are shown in each area&apos;s slot
             view.
           </span>
         </div>

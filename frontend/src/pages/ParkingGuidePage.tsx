@@ -21,7 +21,7 @@ export default function ParkingGuidePage() {
           </p>
         </div>
         <div className="p-3.5 rounded-xl bg-blue-50/70 border border-blue-200/80">
-          <p className="font-bold text-blue-800">OKU Accessible</p>
+          <p className="font-bold text-blue-800">Reserved</p>
           <p className="text-slate-600 mt-1">
             Reserved exclusively for registered disabled drivers.
           </p>
