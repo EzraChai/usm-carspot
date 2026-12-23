@@ -70,12 +70,12 @@ function Aisle({
     >
       {entrance && (
         <span
-          className="inline-flex shrink-0 items-center gap-1.5 rounded-md bg-[#0B6E4F] px-3 py-1.5 text-[11px] font-bold tracking-wider text-white shadow-sm"
+          className="inline-flex shrink-0 items-center gap-1.5 border-l-4 border-emerald-700 py-1 pl-2.5 pr-1 text-[11px] font-extrabold tracking-wider text-emerald-800"
           role="img"
           aria-label="Entrance, traffic moves right"
           title="Entrance"
         >
-          <ArrowRight className="h-7 w-7 stroke-[3]" aria-hidden="true" />
+          <ArrowRight className="h-6 w-6 stroke-[2.5]" aria-hidden="true" />
           <span>ENTRANCE</span>
         </span>
       )}
@@ -128,7 +128,7 @@ export default function LotSlotView({ lot }: LotSlotViewProps) {
         title={
           isUnknown ? "Camera view obstructed - status unknown" : undefined
         }
-        className={`p-2.5 rounded-xl border text-center transition-all flex-1 min-w-0 appearance-none ${
+        className={`p-2.5 rounded-xl border text-center transition-all flex-[1_0_5rem] min-w-0 appearance-none ${
           isUnknown
             ? "bg-slate-50 border-dashed border-slate-300"
             : isStaff
@@ -165,7 +165,7 @@ export default function LotSlotView({ lot }: LotSlotViewProps) {
           )}
         </div>
         <div
-          className={`text-[11px] font-semibold truncate ${
+          className={`text-[11px] font-semibold leading-tight ${
             isUnknown
               ? "text-slate-400"
               : isFree
@@ -176,7 +176,7 @@ export default function LotSlotView({ lot }: LotSlotViewProps) {
           {isUnknown ? "Unknown" : isFree ? "Available" : "Occupied"}
         </div>
         <div
-          className={`mt-1.5 text-[10px] uppercase tracking-wide px-1.5 py-0.5 rounded truncate ${
+          className={`mt-1.5 text-[10px] uppercase tracking-wide px-1.5 py-0.5 rounded text-center leading-tight ${
             isStaff
               ? "bg-yellow-200 text-yellow-950"
               : "bg-slate-100 text-slate-600"
@@ -190,13 +190,20 @@ export default function LotSlotView({ lot }: LotSlotViewProps) {
 
   return (
     <div className="space-y-5">
-      <div>
-        <h2 className="text-2xl font-bold text-slate-900">{lot.name}</h2>
-        <p className="text-xs text-slate-500">{lot.zone} · USM Main Campus</p>
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-start">
+        <div className="min-w-0 flex-1">
+          <h2 className="text-2xl font-bold text-slate-900">{lot.name}</h2>
+          <p className="text-xs text-slate-500">{lot.zone} · USM Main Campus</p>
+        </div>
         {lot.backendId !== undefined && (
-          <div className="mt-3 flex flex-wrap items-center gap-3">
+          <div className="flex max-w-full flex-wrap items-center justify-end gap-3 self-end sm:ml-auto sm:self-start">
+            {submittedComplaint !== null && (
+              <span className="text-right text-xs font-medium text-emerald-800" role="status">
+                Complaint #{submittedComplaint} submitted for review.
+              </span>
+            )}
             <button
-              className="inline-flex items-center gap-2 rounded-lg border border-amber-500 bg-amber-400 px-3.5 py-2 text-xs font-semibold text-amber-950 shadow-sm transition-colors hover:bg-amber-500 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500 focus-visible:ring-offset-2"
+              className="inline-flex shrink-0 items-center gap-2 rounded-lg border border-amber-500 bg-amber-400 px-3.5 py-2 text-xs font-semibold text-amber-950 shadow-sm transition-colors hover:bg-amber-500 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500 focus-visible:ring-offset-2"
               onClick={() => {
                 setSubmittedComplaint(null);
                 setReporting(true);
@@ -206,11 +213,6 @@ export default function LotSlotView({ lot }: LotSlotViewProps) {
               <Flag className="h-3.5 w-3.5" />
               Report a violation
             </button>
-            {submittedComplaint !== null && (
-              <span className="text-xs font-medium text-emerald-800" role="status">
-                Complaint #{submittedComplaint} submitted for review.
-              </span>
-            )}
           </div>
         )}
         {reporting && !selectedBay && (
@@ -294,11 +296,47 @@ export default function LotSlotView({ lot }: LotSlotViewProps) {
 
           {/* Road runs right across the top, down the right side, then left
               between the A and L rows. Bay 01 of each row starts at the right. */}
-          <div className="relative my-4">
-            <div className="relative z-10 px-12">
-              <Aisle entrance />
+          <div
+            aria-label="Scrollable parking layout"
+            className="overflow-x-auto focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600 focus-visible:ring-offset-2"
+            role="region"
+            tabIndex={0}
+          >
+            <div className="w-max min-w-full">
+              <div className="relative my-4">
+                <div className="relative z-10 px-12">
+                  <Aisle entrance />
+                  {rows
+                    .filter(([prefix]) => prefix !== "L")
+                    .map(([prefix, group]) => (
+                      <div
+                        key={prefix}
+                        className="flex flex-row-reverse flex-nowrap my-2.5 gap-2.5"
+                      >
+                        {group.map((bay) => renderBayCard(bay))}
+                      </div>
+                    ))}
+                  <Aisle returnLane />
+                </div>
+                <div
+                  className="pointer-events-none absolute inset-y-0 left-0 z-0 flex w-12 items-center justify-center rounded-l-lg border border-slate-200 bg-white"
+                  role="img"
+                  aria-label="Road continues up to the entrance"
+                >
+                  <span className="absolute inset-y-0 left-1/2 border-l-2 border-dashed border-slate-300" />
+                  <ArrowUp className="relative z-10 h-7 w-7 text-slate-400" aria-hidden="true" />
+                </div>
+                <div
+                  className="pointer-events-none absolute inset-y-0 right-0 z-0 flex w-12 items-center justify-center rounded-r-lg border border-slate-200 bg-white"
+                  role="img"
+                  aria-label="Road continues down to the return lane"
+                >
+                  <span className="absolute inset-y-0 left-1/2 border-l-2 border-dashed border-slate-300" />
+                  <ArrowDown className="relative z-10 h-7 w-7 text-slate-400" aria-hidden="true" />
+                </div>
+              </div>
               {rows
-                .filter(([prefix]) => prefix !== "L")
+                .filter(([prefix]) => prefix === "L")
                 .map(([prefix, group]) => (
                   <div
                     key={prefix}
@@ -307,35 +345,8 @@ export default function LotSlotView({ lot }: LotSlotViewProps) {
                     {group.map((bay) => renderBayCard(bay))}
                   </div>
                 ))}
-              <Aisle returnLane />
-            </div>
-            <div
-              className="pointer-events-none absolute inset-y-0 left-0 z-0 flex w-12 items-center justify-center rounded-l-lg border border-slate-200 bg-white"
-              role="img"
-              aria-label="Road continues up to the entrance"
-            >
-              <span className="absolute inset-y-0 left-1/2 border-l-2 border-dashed border-slate-300" />
-              <ArrowUp className="relative z-10 h-7 w-7 text-slate-400" aria-hidden="true" />
-            </div>
-            <div
-              className="pointer-events-none absolute inset-y-0 right-0 z-0 flex w-12 items-center justify-center rounded-r-lg border border-slate-200 bg-white"
-              role="img"
-              aria-label="Road continues down to the return lane"
-            >
-              <span className="absolute inset-y-0 left-1/2 border-l-2 border-dashed border-slate-300" />
-              <ArrowDown className="relative z-10 h-7 w-7 text-slate-400" aria-hidden="true" />
             </div>
           </div>
-          {rows
-            .filter(([prefix]) => prefix === "L")
-            .map(([prefix, group]) => (
-              <div
-                key={prefix}
-                className="flex flex-row-reverse flex-nowrap my-2.5 gap-2.5"
-              >
-                {group.map((bay) => renderBayCard(bay))}
-              </div>
-            ))}
         </div>
       </div>
       {selectedBay && lot.backendId !== undefined && (

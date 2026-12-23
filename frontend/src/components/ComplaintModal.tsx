@@ -70,7 +70,11 @@ export default function ComplaintModal({
       if (responseBody) {
         try {
           const parsed: unknown = JSON.parse(responseBody);
-          if (typeof parsed === "object" && parsed !== null && !Array.isArray(parsed)) {
+          if (
+            typeof parsed === "object" &&
+            parsed !== null &&
+            !Array.isArray(parsed)
+          ) {
             result = parsed as Record<string, unknown>;
           }
         } catch (parseError) {
@@ -98,7 +102,7 @@ export default function ComplaintModal({
       setError(
         submitError instanceof Error
           ? submitError.message
-          : "Unable to submit the complaint."
+          : "Unable to submit the complaint.",
       );
     } finally {
       setSubmitting(false);
@@ -120,7 +124,10 @@ export default function ComplaintModal({
       >
         <header className="mb-5 flex items-start justify-between gap-4">
           <div>
-            <h2 id="complaint-title" className="text-lg font-bold text-slate-900">
+            <h2
+              id="complaint-title"
+              className="text-lg font-bold text-slate-900"
+            >
               Report a parking violation
             </h2>
             <p className="mt-1 text-xs text-slate-500">
@@ -140,12 +147,22 @@ export default function ComplaintModal({
 
         <form className="space-y-4" onSubmit={handleSubmit}>
           <label className="block space-y-1.5 text-sm font-medium text-slate-700">
-            Car plate number
+            <span className="block">
+              Car plate number
+              <span
+                aria-hidden="true"
+                className="ml-1 font-semibold text-red-600"
+              >
+                *
+              </span>
+            </span>
             <input
               autoComplete="off"
               className="w-full rounded-lg border border-slate-300 px-3 py-2.5 text-sm uppercase outline-none focus:border-[#0B6E4F] focus:ring-2 focus:ring-emerald-100"
               maxLength={20}
-              onChange={(event) => setLicensePlate(event.target.value.toUpperCase())}
+              onChange={(event) =>
+                setLicensePlate(event.target.value.toUpperCase())
+              }
               placeholder="e.g. PAA 1234"
               required
               value={licensePlate}
@@ -153,7 +170,15 @@ export default function ComplaintModal({
           </label>
 
           <label className="block space-y-1.5 text-sm font-medium text-slate-700">
-            Violation
+            <span className="block">
+              Violation
+              <span
+                aria-hidden="true"
+                className="ml-1 font-semibold text-red-600"
+              >
+                *
+              </span>
+            </span>
             <select
               className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2.5 text-sm outline-none focus:border-[#0B6E4F] focus:ring-2 focus:ring-emerald-100"
               aria-describedby={
@@ -161,6 +186,7 @@ export default function ComplaintModal({
                   ? "occupancy-mismatch-help"
                   : undefined
               }
+              required
               onChange={(event) => setViolationType(event.target.value)}
               value={violationType}
             >
@@ -182,7 +208,15 @@ export default function ComplaintModal({
           </label>
 
           <label className="block space-y-1.5 text-sm font-medium text-slate-700">
-            Car photo
+            <span className="block">
+              Car photo
+              <span
+                aria-hidden="true"
+                className="ml-1 font-semibold text-red-600"
+              >
+                *
+              </span>
+            </span>
             <input
               accept="image/jpeg,image/png,image/webp"
               className="block w-full rounded-lg border border-slate-300 p-2 text-xs file:mr-3 file:rounded-md file:border-0 file:bg-emerald-50 file:px-3 file:py-2 file:font-semibold file:text-[#0B6E4F]"

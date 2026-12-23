@@ -33,7 +33,9 @@ function Login() {
     <main className="login-shell">
       <section className="login-brand" aria-label="CarSpot Admin Portal">
         <div className="login-brand-header">
-          <div className="login-brand-icon" aria-hidden="true">C</div>
+          <div className="login-brand-icon" aria-hidden="true">
+            C
+          </div>
           <div>
             <strong>CarSpot</strong>
             <span>Admin Portal</span>
@@ -49,7 +51,9 @@ function Login() {
       <section className="login-main">
         <div className="login-form-wrap">
           <h2 id="login-title">Sign in</h2>
-          <p className="login-intro">Use your administrator account to continue.</p>
+          <p className="login-intro">
+            Use your administrator account to continue.
+          </p>
 
           <form
             className="login-form"
@@ -124,10 +128,6 @@ function Login() {
               {submitting ? "Signing in…" : "Sign in"}
             </button>
           </form>
-
-          <p className="login-help">
-            Need an account? Contact your system administrator.
-          </p>
         </div>
       </section>
     </main>
