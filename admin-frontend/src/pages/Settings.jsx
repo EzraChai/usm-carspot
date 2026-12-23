@@ -237,27 +237,13 @@ function Settings() {
 
             <div className="system-information">
               <div>
-                <span>Application</span>
-                <strong>CarSpot Admin Dashboard</strong>
-              </div>
-
-              <div>
-                <span>Frontend</span>
-                <strong>React + Vite</strong>
-              </div>
-
-              <div>
                 <span>Backend</span>
                 <span
                   className={`integration-status ${
-                    status.api === null
-                      ? ""
-                      : status.api
-                        ? "ok"
-                        : "issue"
+                    status.api === null ? "" : status.api ? "ok" : "issue"
                   }`}
                 >
-                  {statusLabel(status.api, "Connected", "Offline")}
+                  {statusLabel(status.api, "Online", "Offline")}
                 </span>
               </div>
 
@@ -272,7 +258,7 @@ function Settings() {
                         : "issue"
                   }`}
                 >
-                  {statusLabel(status.database, "Connected", "Offline")}
+                  {statusLabel(status.database, "Online", "Offline")}
                 </span>
               </div>
 

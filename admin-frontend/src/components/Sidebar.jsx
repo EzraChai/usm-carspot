@@ -1,17 +1,24 @@
 import { useState } from "react";
-import { LogOut } from "lucide-react";
+import {
+  CarFront,
+  LayoutDashboard,
+  LogOut,
+  PanelLeftClose,
+  PanelLeftOpen,
+  Settings,
+  TriangleAlert,
+} from "lucide-react";
 import { NavLink } from "react-router-dom";
 import { useAuth } from "../context/auth";
 
 const navigation = [
-  { name: "Dashboard", path: "/", icon: "▦" },
-  { name: "Parking Management", path: "/parking", icon: "🅿" },
-  // { name: "Analytics", path: "/analytics", icon: "▥" },
-  { name: "Violations", path: "/violations", icon: "⚠" },
-  { name: "Settings", path: "/settings", icon: "⚙" },
+  { name: "Dashboard", path: "/", icon: LayoutDashboard },
+  { name: "Parking Management", path: "/parking", icon: CarFront },
+  { name: "Violations", path: "/violations", icon: TriangleAlert },
+  { name: "Settings", path: "/settings", icon: Settings },
 ];
 
-function Sidebar() {
+function Sidebar({ collapsed, onToggle }) {
   const { user, signOut } = useAuth();
   const [logoutError, setLogoutError] = useState("");
   const [signingOut, setSigningOut] = useState(false);
@@ -23,6 +30,7 @@ function Sidebar() {
     try {
       await signOut();
     } catch {
+      if (collapsed) onToggle();
       setLogoutError("Could not sign out. Check your connection and try again.");
     } finally {
       setSigningOut(false);
@@ -30,30 +38,47 @@ function Sidebar() {
   }
 
   return (
-    <aside className="sidebar">
+    <aside className="sidebar" aria-label="Admin sidebar">
       <div className="sidebar-brand">
         <div className="brand-icon">C</div>
-        <div>
+        <div className="sidebar-brand-copy">
           <h2>CarSpot</h2>
           <span>Admin Portal</span>
         </div>
+        <button
+          className="sidebar-collapse"
+          type="button"
+          onClick={onToggle}
+          aria-label={collapsed ? "Expand sidebar" : "Collapse sidebar"}
+          aria-expanded={!collapsed}
+          aria-controls="admin-sidebar-navigation"
+          title={collapsed ? "Expand sidebar" : "Collapse sidebar"}
+        >
+          {collapsed ? (
+            <PanelLeftOpen size={18} aria-hidden="true" />
+          ) : (
+            <PanelLeftClose size={18} aria-hidden="true" />
+          )}
+        </button>
       </div>
 
       <div className="sidebar-section">
-        <p className="sidebar-label">MAIN MENU</p>
+        <p className="sidebar-label">Main menu</p>
 
-        <nav className="sidebar-nav">
+        <nav className="sidebar-nav" id="admin-sidebar-navigation" aria-label="Admin">
           {navigation.map((item) => (
             <NavLink
               key={item.path}
               to={item.path}
               end={item.path === "/"}
+              aria-label={item.name}
+              title={collapsed ? item.name : undefined}
               className={({ isActive }) =>
                 `nav-link ${isActive ? "active" : ""}`
               }
             >
-              <span className="nav-icon">{item.icon}</span>
-              <span>{item.name}</span>
+              <item.icon className="nav-icon" size={18} aria-hidden="true" />
+              <span className="nav-label">{item.name}</span>
             </NavLink>
           ))}
         </nav>
@@ -64,7 +89,7 @@ function Sidebar() {
           <div className="admin-avatar">
             {user?.email?.charAt(0).toUpperCase() || "A"}
           </div>
-          <div>
+          <div className="sidebar-account-copy">
             <strong>{user?.email || "Administrator"}</strong>
             <span>System Admin</span>
           </div>
@@ -73,11 +98,14 @@ function Sidebar() {
           className="sidebar-logout"
           type="button"
           aria-label="Sign out"
+          title={collapsed ? "Sign out" : undefined}
           onClick={handleSignOut}
           disabled={signingOut}
         >
           <LogOut size={17} aria-hidden="true" />
-          <span>{signingOut ? "Signing out…" : "Sign out"}</span>
+          <span className="sidebar-logout-label">
+            {signingOut ? "Signing out…" : "Sign out"}
+          </span>
         </button>
         {logoutError && (
           <p className="sidebar-auth-error" role="alert">

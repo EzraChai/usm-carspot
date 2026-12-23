@@ -1,4 +1,3 @@
-
 import { useEffect, useState } from "react";
 import { useLocation } from "react-router-dom";
 import { getSystemStatus } from "../services/api";
@@ -56,18 +55,12 @@ function Topbar() {
 
       <div className="topbar-right">
         <div className="system-status">
-          <span
-            className={`status-dot ${allOk ? "" : "offline"}`}
-          ></span>
+          <span className={`status-dot ${allOk ? "" : "offline"}`}></span>
           {allOk
             ? "System Online"
             : status.api === null
               ? "Checking..."
               : "System Issues"}
-        </div>
-
-        <div className="topbar-avatar" aria-hidden="true">
-          {user?.email?.charAt(0).toUpperCase() || "A"}
         </div>
       </div>
     </header>
