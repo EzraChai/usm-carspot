@@ -238,7 +238,7 @@ export default function LotSlotView({ lot }: LotSlotViewProps) {
               </p>
             </div>
             <button
-              className="rounded-lg bg-rose-600 px-3.5 py-2 text-xs font-semibold text-white transition-colors hover:bg-rose-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-500 focus-visible:ring-offset-2"
+              className="rounded-lg bg-rose-600  hover:cursor-pointer px-3.5 py-2 text-xs font-semibold text-white transition-colors hover:bg-rose-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-500 focus-visible:ring-offset-2"
               onClick={() => setReporting(false)}
               type="button"
             >

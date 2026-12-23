@@ -255,7 +255,7 @@ export default function ComplaintModal({
 
           <div className="flex justify-end gap-2 pt-1">
             <button
-              className="rounded-lg border border-slate-300 px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50"
+              className="rounded-lg border hover:cursor-pointer border-slate-300 px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50"
               disabled={submitting}
               onClick={onClose}
               type="button"
@@ -263,7 +263,7 @@ export default function ComplaintModal({
               Cancel
             </button>
             <button
-              className="rounded-lg bg-[#0B6E4F] px-4 py-2 text-sm font-semibold text-white hover:bg-[#09583F] disabled:cursor-not-allowed disabled:opacity-60"
+              className="rounded-lg bg-[#0B6E4F] hover:cursor-pointer px-4 py-2 text-sm font-semibold text-white hover:bg-[#09583F] disabled:cursor-not-allowed disabled:opacity-60"
               disabled={submitting}
               type="submit"
             >
