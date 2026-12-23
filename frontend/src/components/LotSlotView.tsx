@@ -93,7 +93,9 @@ function Aisle({
 export default function LotSlotView({ lot }: LotSlotViewProps) {
   const [reporting, setReporting] = useState(false);
   const [selectedBay, setSelectedBay] = useState<ParkingBay | null>(null);
-  const [submittedComplaint, setSubmittedComplaint] = useState<number | null>(null);
+  const [submittedComplaint, setSubmittedComplaint] = useState<number | null>(
+    null,
+  );
   const known = lot.bays.filter((b) => b.status !== "unknown");
   const occupied = lot.bays.filter((b) => b.isOccupied).length;
   const unknown = lot.bays.length - known.length;
@@ -135,9 +137,9 @@ export default function LotSlotView({ lot }: LotSlotViewProps) {
               ? `bg-yellow-100 border-2 ${
                   isFree ? "border-emerald-600 shadow-xs" : "border-rose-500"
                 }`
-            : isFree
-              ? "bg-emerald-100 border-2 border-emerald-600 shadow-xs"
-              : "bg-rose-100 border-2 border-rose-500"
+              : isFree
+                ? "bg-emerald-100 border-2 border-emerald-600 shadow-xs"
+                : "bg-rose-100 border-2 border-rose-500"
         } ${
           reporting
             ? "cursor-pointer ring-2 ring-amber-300 ring-offset-1 hover:ring-4 hover:ring-amber-500 focus-visible:ring-4 focus-visible:ring-amber-500"
@@ -198,12 +200,15 @@ export default function LotSlotView({ lot }: LotSlotViewProps) {
         {lot.backendId !== undefined && (
           <div className="flex max-w-full flex-wrap items-center justify-end gap-3 self-end sm:ml-auto sm:self-start">
             {submittedComplaint !== null && (
-              <span className="text-right text-xs font-medium text-emerald-800" role="status">
+              <span
+                className="text-right text-xs font-medium text-emerald-800"
+                role="status"
+              >
                 Complaint #{submittedComplaint} submitted for review.
               </span>
             )}
             <button
-              className="inline-flex shrink-0 items-center gap-2 rounded-lg border border-amber-500 bg-amber-400 px-3.5 py-2 text-xs font-semibold text-amber-950 shadow-sm transition-colors hover:bg-amber-500 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500 focus-visible:ring-offset-2"
+              className="inline-flex shrink-0 items-center gap-2 rounded-lg border border-amber-500 bg-amber-400 px-3.5 py-2 text-xs font-semibold text-amber-950 shadow-sm transition-colors hover:bg-amber-500 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500 hover:cursor-pointer focus-visible:ring-offset-2"
               onClick={() => {
                 setSubmittedComplaint(null);
                 setReporting(true);
@@ -324,7 +329,10 @@ export default function LotSlotView({ lot }: LotSlotViewProps) {
                   aria-label="Road continues up to the entrance"
                 >
                   <span className="absolute inset-y-0 left-1/2 border-l-2 border-dashed border-slate-300" />
-                  <ArrowUp className="relative z-10 h-7 w-7 text-slate-400" aria-hidden="true" />
+                  <ArrowUp
+                    className="relative z-10 h-7 w-7 text-slate-400"
+                    aria-hidden="true"
+                  />
                 </div>
                 <div
                   className="pointer-events-none absolute inset-y-0 right-0 z-0 flex w-12 items-center justify-center rounded-r-lg border border-slate-200 bg-white"
@@ -332,7 +340,10 @@ export default function LotSlotView({ lot }: LotSlotViewProps) {
                   aria-label="Road continues down to the return lane"
                 >
                   <span className="absolute inset-y-0 left-1/2 border-l-2 border-dashed border-slate-300" />
-                  <ArrowDown className="relative z-10 h-7 w-7 text-slate-400" aria-hidden="true" />
+                  <ArrowDown
+                    className="relative z-10 h-7 w-7 text-slate-400"
+                    aria-hidden="true"
+                  />
                 </div>
               </div>
               {rows
