@@ -7,7 +7,7 @@ served to the frontend as a status snapshot plus timeline-synced SSE events.
 
 ```bash
 python3 -m venv .venv
-.venv/bin/pip install -r requirements.txt
+.venv/bin/python -m pip install -r requirements.txt
 ```
 
 Requires:
@@ -17,12 +17,28 @@ Requires:
   (`bays-pilot.json`, `bays-second.json`). Each maps bay IDs to four clicked
   corner points, produced by `ai-engine/mark_bays.py`.
 - **Videos** — recorded clips, e.g. `videos/` at the project root.
-- **`.env`** — `DATABASE_URL` (Postgres) for the health/database check.
+- **`.env`** — copy `.env.example` and set `DATABASE_URL`. Never commit the
+  configured `.env`.
+
+Apply `migrations/0003_add_admin_password_hash.sql` to the PostgreSQL database,
+then create the first admin from the backend directory with
+`.venv/bin/python create_admin.py`. The command
+prompts for an email, name, and password and stores only a salted PBKDF2 hash;
+run it again to reset an existing admin password.
+
+Admin login looks up an active admin account in the database. Its eight-hour
+sessions are stored in the API process and cleared on logout or restart, so run
+one API worker. The session cookie is `HttpOnly`, `SameSite=Lax`, and secure by
+default; it uses the `__Host-` prefix when secure cookies are enabled. Set
+`ADMIN_SESSION_COOKIE_SECURE=false` only for local HTTP development and
+`ADMIN_ALLOWED_ORIGINS` to the exact trusted admin frontend origins. Admin
+analytics, zones, bays, settings, and violation review routes require login;
+public complaint submissions and live parking endpoints remain public.
 
 ## Run
 
 ```bash
-.venv/bin/uvicorn app.main:app --reload
+.venv/bin/python -m uvicorn app.main:app --reload
 # API at http://localhost:8000, docs at /docs
 ```
 
@@ -179,6 +195,7 @@ routing. SSE streams count once at connect, never while streaming.
 | --- | --- | --- |
 | default | everything else | 60/min |
 | events | `GET /bays/{id}/events` | 30/min |
+| auth login | `POST /auth/login` | 10/min |
 
 Exceeding a limit returns `429` with a `Retry-After` header. Clients are
 identified by the first `X-Forwarded-For` hop, falling back to the socket
@@ -190,6 +207,9 @@ share a bucket.
 | Env var | Default | Purpose |
 | --- | --- | --- |
 | `DATABASE_URL` | — | Postgres connection (required at import; SQLite works too) |
+| `ADMIN_ALLOWED_ORIGINS` | `http://localhost:5173,http://127.0.0.1:5173` | Comma-separated trusted admin origins |
+| `ADMIN_SESSION_COOKIE_SECURE` | `true` | Set `false` only for local HTTP development |
+| `RATE_LIMIT_AUTH_LOGIN_PER_MINUTE` | `10` | Login attempts allowed per client per minute |
 | `LOCATIONS_CONFIG` | `backend/locations.json` | Locations registry path |
 | `AI_ENGINE_DIR` | sibling `ai-engine/` | Where bay maps and the engine live |
 | `AI_BACKEND` | `torch` | Inference backend: `torch` or `onnx` (falls back to PyTorch) |

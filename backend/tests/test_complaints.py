@@ -1,5 +1,7 @@
+import os
 import unittest
 from datetime import datetime, timezone
+from unittest.mock import patch
 
 from fastapi.testclient import TestClient
 from sqlalchemy import BigInteger, create_engine, select
@@ -7,9 +9,22 @@ from sqlalchemy.ext.compiler import compiles
 from sqlalchemy.orm import sessionmaker
 from sqlalchemy.pool import StaticPool
 
+from app.auth import hash_password, sessions
 from app.database import get_db
 from app.main import app
-from app.models import AdminBase, Base, Bay, BayType, LocationRecord, Violation, Zone
+from app.models import (
+    AdminBase,
+    Base,
+    Bay,
+    BayType,
+    LocationRecord,
+    User,
+    Violation,
+    Zone,
+)
+
+TEST_ADMIN_EMAIL = "test-admin@example.com"
+TEST_ADMIN_PASSWORD = "test-password-for-auth-tests"
 
 
 @compiles(BigInteger, "sqlite")
@@ -19,6 +34,14 @@ def compile_big_integer_for_sqlite(_type, _compiler, **_kwargs):
 
 class ComplaintApiTests(unittest.TestCase):
     def setUp(self):
+        self.environment = patch.dict(
+            os.environ,
+            {
+                "ADMIN_SESSION_COOKIE_SECURE": "false",
+            },
+        )
+        self.environment.start()
+        sessions.clear()
         self.engine = create_engine(
             "sqlite://",
             connect_args={"check_same_thread": False},
@@ -48,6 +71,17 @@ class ComplaintApiTests(unittest.TestCase):
             )
             session.add(BayType(id=1, name="General"))
             session.add(
+                User(
+                    id=2,
+                    full_name="Test Admin",
+                    email=TEST_ADMIN_EMAIL,
+                    password_hash=hash_password(TEST_ADMIN_PASSWORD),
+                    role="admin",
+                    is_active=True,
+                    created_at=now,
+                )
+            )
+            session.add(
                 Bay(
                     id=1,
                     zone_id=1,
@@ -68,6 +102,8 @@ class ComplaintApiTests(unittest.TestCase):
 
     def tearDown(self):
         app.dependency_overrides.pop(get_db, None)
+        sessions.clear()
+        self.environment.stop()
         self.engine.dispose()
 
     def test_complaint_saves_plate_type_bay_and_image(self):
@@ -93,6 +129,15 @@ class ComplaintApiTests(unittest.TestCase):
             saved = session.scalar(select(Violation).where(Violation.id == complaint["id"]))
             self.assertEqual(saved.violation_type, "double_parking")
             self.assertEqual(saved.evidence_image, image)
+
+        login = self.client.post(
+            "/auth/login",
+            json={
+                "email": TEST_ADMIN_EMAIL,
+                "password": TEST_ADMIN_PASSWORD,
+            },
+        )
+        self.assertEqual(login.status_code, 200)
 
         listing = self.client.get("/violations/")
         self.assertEqual(listing.status_code, 200)

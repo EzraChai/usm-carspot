@@ -9,6 +9,7 @@ from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.orm import Session, defer
 
 from app.database import get_db
+from app.auth import require_admin_session
 from app.models import Bay, LocationRecord, Violation, Zone
 
 router = APIRouter(
@@ -140,7 +141,8 @@ async def create_complaint(
 @router.get("/")
 def get_violations(
     review_status: str | None = Query(default=None),
-    db: Session = Depends(get_db)
+    db: Session = Depends(get_db),
+    _admin: str = Depends(require_admin_session),
 ):
     query = (
         select(
@@ -187,6 +189,7 @@ def get_violations(
 def get_violation_evidence(
     violation_id: int,
     db: Session = Depends(get_db),
+    _admin: str = Depends(require_admin_session),
 ):
     violation = db.get(Violation, violation_id)
     if violation is None or violation.evidence_image is None:
@@ -211,7 +214,8 @@ def review_violation(
     violation_id: int,
     review_status: str = Query(...),
     remarks: str | None = Query(default=None),
-    db: Session = Depends(get_db)
+    db: Session = Depends(get_db),
+    _admin: str = Depends(require_admin_session),
 ):
     if review_status not in ["confirmed", "dismissed"]:
         raise HTTPException(

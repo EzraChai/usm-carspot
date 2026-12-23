@@ -1,4 +1,7 @@
+import { useState } from "react";
+import { LogOut } from "lucide-react";
 import { NavLink } from "react-router-dom";
+import { useAuth } from "../context/auth";
 
 const navigation = [
   { name: "Dashboard", path: "/", icon: "▦" },
@@ -9,6 +12,23 @@ const navigation = [
 ];
 
 function Sidebar() {
+  const { user, signOut } = useAuth();
+  const [logoutError, setLogoutError] = useState("");
+  const [signingOut, setSigningOut] = useState(false);
+
+  async function handleSignOut() {
+    setLogoutError("");
+    setSigningOut(true);
+
+    try {
+      await signOut();
+    } catch {
+      setLogoutError("Could not sign out. Check your connection and try again.");
+    } finally {
+      setSigningOut(false);
+    }
+  }
+
   return (
     <aside className="sidebar">
       <div className="sidebar-brand">
@@ -40,11 +60,30 @@ function Sidebar() {
       </div>
 
       <div className="sidebar-footer">
-        <div className="admin-avatar">A</div>
-        <div>
-          <strong>Administrator</strong>
-          <span>System Admin</span>
+        <div className="sidebar-account">
+          <div className="admin-avatar">
+            {user?.email?.charAt(0).toUpperCase() || "A"}
+          </div>
+          <div>
+            <strong>{user?.email || "Administrator"}</strong>
+            <span>System Admin</span>
+          </div>
         </div>
+        <button
+          className="sidebar-logout"
+          type="button"
+          aria-label="Sign out"
+          onClick={handleSignOut}
+          disabled={signingOut}
+        >
+          <LogOut size={17} aria-hidden="true" />
+          <span>{signingOut ? "Signing out…" : "Sign out"}</span>
+        </button>
+        {logoutError && (
+          <p className="sidebar-auth-error" role="alert">
+            {logoutError}
+          </p>
+        )}
       </div>
     </aside>
   );

@@ -2,6 +2,7 @@
 import { useEffect, useState } from "react";
 import { useLocation } from "react-router-dom";
 import { getSystemStatus } from "../services/api";
+import { useAuth } from "../context/auth";
 
 const pageTitles = {
   "/": "Dashboard",
@@ -13,6 +14,7 @@ const pageTitles = {
 
 function Topbar() {
   const location = useLocation();
+  const { user } = useAuth();
   const title = pageTitles[location.pathname] || "Dashboard";
 
   const [status, setStatus] = useState({
@@ -64,7 +66,9 @@ function Topbar() {
               : "System Issues"}
         </div>
 
-        <div className="topbar-avatar">A</div>
+        <div className="topbar-avatar" aria-hidden="true">
+          {user?.email?.charAt(0).toUpperCase() || "A"}
+        </div>
       </div>
     </header>
   );

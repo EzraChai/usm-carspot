@@ -104,8 +104,14 @@ body {
 
 .sidebar-footer {
   margin-top: auto;
-  padding: 20px;
+  padding: 16px 20px;
   border-top: 1px solid #1b513d;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.sidebar-account {
   display: flex;
   align-items: center;
   gap: 12px;
@@ -137,6 +143,41 @@ body {
   font-size: 11px;
   color: #86b39f;
   margin-top: 4px;
+}
+
+.sidebar-logout {
+  display: flex;
+  min-height: 40px;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  border: 1px solid #2a624c;
+  border-radius: 8px;
+  background: transparent;
+  color: #e2eee8;
+  font: inherit;
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.sidebar-logout:hover:not(:disabled) {
+  background: #0e5239;
+}
+
+.sidebar-logout:focus-visible {
+  outline: 3px solid #a6d8c2;
+  outline-offset: 2px;
+}
+
+.sidebar-logout:disabled {
+  cursor: wait;
+  opacity: 0.65;
+}
+
+.sidebar-auth-error {
+  color: #ffd1d1;
+  font-size: 11px;
+  line-height: 1.4;
 }
 
 /* Main Content */
@@ -232,7 +273,8 @@ body {
   .sidebar-brand > div:last-child,
   .sidebar-label,
   .nav-link span:last-child,
-  .sidebar-footer > div:last-child {
+  .sidebar-account > div:last-child,
+  .sidebar-logout span {
     display: none;
   }
 
