@@ -14,10 +14,14 @@ def _env_int(name: str, default: int) -> int:
 RATE_LIMIT_DISABLED = _env_int("RATE_LIMIT_DISABLED", 0) == 1
 DEFAULT_LIMIT = _env_int("RATE_LIMIT_PER_MINUTE", 60)
 EVENTS_LIMIT = _env_int("RATE_LIMIT_EVENTS_PER_MINUTE", 30)
+COMPLAINTS_LIMIT = _env_int("RATE_LIMIT_COMPLAINTS_PER_MINUTE", 10)
+AUTH_LOGIN_LIMIT = _env_int("RATE_LIMIT_AUTH_LOGIN_PER_MINUTE", 10)
 
 WINDOW_SECONDS = 60.0
 
 EVENTS_PATH = re.compile(r"^/bays/\d+/events$")
+COMPLAINTS_PATH = re.compile(r"^/violations/complaints$")
+AUTH_LOGIN_PATH = re.compile(r"^/auth/login$")
 
 
 class RateLimitMiddleware:
@@ -49,11 +53,24 @@ class RateLimitMiddleware:
             return None
         if method == "GET" and EVENTS_PATH.match(path):
             return EVENTS_LIMIT
+        if method == "POST" and COMPLAINTS_PATH.match(path):
+            return COMPLAINTS_LIMIT
+        if method == "POST" and AUTH_LOGIN_PATH.match(path):
+            return AUTH_LOGIN_LIMIT
         return DEFAULT_LIMIT
 
     def _allow(self, client: str, path: str, method: str, limit: int) -> tuple[bool, int]:
         now = time.monotonic()
-        key = (client, "events" if method == "GET" and EVENTS_PATH.match(path) else "default")
+        bucket = (
+            "events"
+            if method == "GET" and EVENTS_PATH.match(path)
+            else "complaints"
+            if method == "POST" and COMPLAINTS_PATH.match(path)
+            else "auth-login"
+            if method == "POST" and AUTH_LOGIN_PATH.match(path)
+            else "default"
+        )
+        key = (client, bucket)
         hits = self._hits[key]
         cutoff = now - WINDOW_SECONDS
         while hits and hits[0] < cutoff:

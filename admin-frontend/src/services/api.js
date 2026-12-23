@@ -5,6 +5,7 @@ const API_BASE_URL = import.meta.env.VITE_API_BASE_URL;
 async function apiRequest(endpoint, options = {}) {
   const response = await fetch(`${API_BASE_URL}${endpoint}`, {
     ...options,
+    credentials: "include",
     headers: {
       ...(options.body ? { "Content-Type": "application/json" } : {}),
       ...options.headers,
@@ -29,6 +30,21 @@ async function apiRequest(endpoint, options = {}) {
   }
 
   return response.json();
+}
+
+export function getAdminSession() {
+  return apiRequest("/auth/session");
+}
+
+export function loginAdmin(email, password) {
+  return apiRequest("/auth/login", {
+    method: "POST",
+    body: JSON.stringify({ email, password }),
+  });
+}
+
+export function logoutAdmin() {
+  return apiRequest("/auth/logout", { method: "POST" });
 }
 
 // ---- GET response cache ----
@@ -189,6 +205,10 @@ export function getViolations(reviewStatus = null) {
   const query = params.toString();
 
   return cachedGet(`/violations/${query ? `?${query}` : ""}`);
+}
+
+export function getViolationEvidenceUrl(violationId) {
+  return `${API_BASE_URL}/violations/${violationId}/evidence`;
 }
 
 export function reviewViolation(violationId, reviewStatus, remarks = "") {

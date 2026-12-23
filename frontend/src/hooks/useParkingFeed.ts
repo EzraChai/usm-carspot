@@ -11,7 +11,7 @@ const LOOP_RESUBSCRIBE_MS = 1000;
 // Campus-map pin coordinates per location name (the API does not expose
 // geo coordinates yet; falls back to the campus centre).
 const LOT_COORDS: Record<string, [number, number]> = {
-  'Indah Kembara': [5.3582, 100.2952],
+  'Indah Kembara': [5.35544, 100.29550],
 };
 const CAMPUS_CENTER: [number, number] = [5.3565, 100.3010];
 

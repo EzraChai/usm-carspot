@@ -1,4 +1,3 @@
-
 import { useEffect, useState } from "react";
 import {
   getOverview,
@@ -64,9 +63,7 @@ function Dashboard() {
     return (
       <div className="dashboard">
         <h2>Dashboard</h2>
-        <p style={{ color: "red" }}>
-          Unable to load dashboard: {error}
-        </p>
+        <p style={{ color: "red" }}>Unable to load dashboard: {error}</p>
       </div>
     );
   }
@@ -135,9 +132,7 @@ function Dashboard() {
       <div className="stats-grid">
         {liveStats.map((stat) => (
           <div className="stat-card" key={stat.title}>
-            <div className={`stat-icon ${stat.color}`}>
-              {stat.icon}
-            </div>
+            <div className={`stat-icon ${stat.color}`}>{stat.icon}</div>
 
             <div className="stat-info">
               <p>{stat.title}</p>
@@ -281,9 +276,7 @@ function Dashboard() {
               </div>
             ))}
 
-            {zones.length === 0 && (
-              <p>No active parking zones found.</p>
-            )}
+            {zones.length === 0 && <p>No active parking zones found.</p>}
           </div>
         </section>
 
@@ -306,12 +299,6 @@ function Dashboard() {
           </div>
         </section>
       </div>
-
-      <p className="analytics-disclaimer">
-        Live occupancy is measured by the USM CarSpot detection pipeline and
-        refreshed every 30 seconds. Zone figures come from the admin
-        registry in the USM CarSpot database.
-      </p>
     </div>
   );
 }

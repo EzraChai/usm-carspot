@@ -1,7 +1,7 @@
-
 import { useEffect, useState } from "react";
 import { useLocation } from "react-router-dom";
 import { getSystemStatus } from "../services/api";
+import { useAuth } from "../context/auth";
 
 const pageTitles = {
   "/": "Dashboard",
@@ -13,6 +13,7 @@ const pageTitles = {
 
 function Topbar() {
   const location = useLocation();
+  const { user } = useAuth();
   const title = pageTitles[location.pathname] || "Dashboard";
 
   const [status, setStatus] = useState({
@@ -54,17 +55,13 @@ function Topbar() {
 
       <div className="topbar-right">
         <div className="system-status">
-          <span
-            className={`status-dot ${allOk ? "" : "offline"}`}
-          ></span>
+          <span className={`status-dot ${allOk ? "" : "offline"}`}></span>
           {allOk
             ? "System Online"
             : status.api === null
               ? "Checking..."
               : "System Issues"}
         </div>
-
-        <div className="topbar-avatar">A</div>
       </div>
     </header>
   );

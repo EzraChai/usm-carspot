@@ -2,6 +2,7 @@
 import { useEffect, useMemo, useState } from "react";
 import {
   getViolations,
+  getViolationEvidenceUrl,
   reviewViolation,
 } from "../services/api";
 import "./Violations.css";
@@ -47,7 +48,8 @@ function Violations() {
       const matchesSearch =
         String(violation.id).includes(keyword) ||
         violation.bay_code.toLowerCase().includes(keyword) ||
-        violation.zone_name.toLowerCase().includes(keyword);
+        violation.zone_name.toLowerCase().includes(keyword) ||
+        (violation.license_plate || "").toLowerCase().includes(keyword);
 
       const matchesStatus =
         statusFilter === "All" ||
@@ -153,6 +155,7 @@ function Violations() {
             <tr>
               <th>Violation ID</th>
               <th>Parking Bay</th>
+              <th>Car Plate</th>
               <th>Violation Type</th>
               <th>Detected At</th>
               <th>Status</th>
@@ -163,7 +166,7 @@ function Violations() {
           <tbody>
             {loading ? (
               <tr>
-                <td colSpan="6" className="empty-state">
+                <td colSpan="7" className="empty-state">
                   Loading violations...
                 </td>
               </tr>
@@ -179,7 +182,9 @@ function Violations() {
                     <small>{violation.zone_name}</small>
                   </td>
 
-                  <td>{violation.violation_type}</td>
+                  <td>{violation.license_plate || "-"}</td>
+
+                  <td>{violation.violation_type.replaceAll("_", " ")}</td>
 
                   <td>{formatDate(violation.detected_at)}</td>
 
@@ -206,7 +211,7 @@ function Violations() {
               ))
             ) : (
               <tr>
-                <td colSpan="6" className="empty-state">
+                <td colSpan="7" className="empty-state">
                   No violations found.
                 </td>
               </tr>
@@ -246,7 +251,7 @@ function Violations() {
 
               <div>
                 <span>Violation Type</span>
-                <strong>{selectedViolation.violation_type}</strong>
+                <strong>{selectedViolation.violation_type.replaceAll("_", " ")}</strong>
               </div>
 
               <div>
@@ -257,6 +262,11 @@ function Violations() {
               <div>
                 <span>Parking Zone</span>
                 <strong>{selectedViolation.zone_name}</strong>
+              </div>
+
+              <div>
+                <span>Car Plate</span>
+                <strong>{selectedViolation.license_plate || "-"}</strong>
               </div>
 
               <div>
@@ -272,12 +282,20 @@ function Violations() {
               </div>
             </div>
 
-            {selectedViolation.evidence_image_path && (
+            {selectedViolation.evidence_image_url ? (
+              <div className="evidence-preview">
+                <span>Submitted car photo</span>
+                <img
+                  alt={`Evidence for ${selectedViolation.bay_code}`}
+                  src={getViolationEvidenceUrl(selectedViolation.id)}
+                />
+              </div>
+            ) : selectedViolation.evidence_image_path ? (
               <div>
                 <span>Evidence Image Path</span>
                 <p>{selectedViolation.evidence_image_path}</p>
               </div>
-            )}
+            ) : null}
 
             <label className="remarks-label">
               Review Remarks

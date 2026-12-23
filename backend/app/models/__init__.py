@@ -23,6 +23,7 @@ from sqlalchemy import (
     ForeignKey,
     Identity,
     Integer,
+    LargeBinary,
     String,
     Text,
     UniqueConstraint,
@@ -152,6 +153,7 @@ class User(AdminBase):
     id = mapped_column(BigInteger, Identity(always=True), primary_key=True)
     full_name = mapped_column(String(100), nullable=False)
     email = mapped_column(String(255), nullable=False, unique=True)
+    password_hash = mapped_column(String(255), nullable=True)
     role = mapped_column(String(30), nullable=False, server_default=text("'admin'"))
     is_active = mapped_column(Boolean, nullable=False, server_default=text("TRUE"))
     created_at = mapped_column(DateTime(timezone=True), nullable=False, server_default=text("NOW()"))
@@ -175,6 +177,10 @@ class Violation(AdminBase):
     id = mapped_column(BigInteger, Identity(always=True), primary_key=True)
     bay_id = mapped_column(BigInteger, ForeignKey("bays.id"), nullable=False)
     violation_type = mapped_column(String(30), nullable=False, server_default=text("'overstay'"))
+    license_plate = mapped_column(String(20))
+    evidence_image = mapped_column(LargeBinary)
+    evidence_image_mime_type = mapped_column(String(32))
+
     detected_at = mapped_column(DateTime(timezone=True), nullable=False, server_default=text("NOW()"))
     duration_minutes = mapped_column(Integer, nullable=False, server_default=text("0"))
     evidence_image_path = mapped_column(Text)
