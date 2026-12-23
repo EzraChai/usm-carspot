@@ -1,3 +1,4 @@
+import { useState } from "react";
 import {
   Briefcase,
   Car,
@@ -8,8 +9,11 @@ import {
   ArrowLeft,
   ArrowUp,
   EyeOff,
+  Flag,
+  MousePointerClick,
 } from "lucide-react";
 import type { BayType, ParkingBay, ParkingLot } from "../data/mockParkingData";
+import ComplaintModal from "./ComplaintModal";
 
 interface LotSlotViewProps {
   lot: ParkingLot;
@@ -87,6 +91,9 @@ function Aisle({
 }
 
 export default function LotSlotView({ lot }: LotSlotViewProps) {
+  const [reporting, setReporting] = useState(false);
+  const [selectedBay, setSelectedBay] = useState<ParkingBay | null>(null);
+  const [submittedComplaint, setSubmittedComplaint] = useState<number | null>(null);
   const known = lot.bays.filter((b) => b.status !== "unknown");
   const occupied = lot.bays.filter((b) => b.isOccupied).length;
   const unknown = lot.bays.length - known.length;
@@ -110,12 +117,18 @@ export default function LotSlotView({ lot }: LotSlotViewProps) {
     const isFree = !bay.isOccupied && !isUnknown;
     const isStaff = bay.type === "staff";
     return (
-      <div
+      <button
         key={bay.id}
+        type="button"
+        disabled={!reporting}
+        aria-pressed={selectedBay?.id === bay.id}
+        onClick={() => {
+          if (reporting) setSelectedBay(bay);
+        }}
         title={
           isUnknown ? "Camera view obstructed - status unknown" : undefined
         }
-        className={`p-2.5 rounded-xl border text-center transition-all flex-1 min-w-0 ${
+        className={`p-2.5 rounded-xl border text-center transition-all flex-1 min-w-0 appearance-none ${
           isUnknown
             ? "bg-slate-50 border-dashed border-slate-300"
             : isStaff
@@ -125,6 +138,10 @@ export default function LotSlotView({ lot }: LotSlotViewProps) {
             : isFree
               ? "bg-emerald-100 border-2 border-emerald-600 shadow-xs"
               : "bg-rose-100 border-2 border-rose-500"
+        } ${
+          reporting
+            ? "cursor-pointer ring-2 ring-amber-300 ring-offset-1 hover:ring-4 hover:ring-amber-500 focus-visible:ring-4 focus-visible:ring-amber-500"
+            : "cursor-default"
         }`}
       >
         <div
@@ -167,7 +184,7 @@ export default function LotSlotView({ lot }: LotSlotViewProps) {
         >
           {bay.type === "oku" ? "reserved" : bay.type}
         </div>
-      </div>
+      </button>
     );
   };
 
@@ -176,6 +193,52 @@ export default function LotSlotView({ lot }: LotSlotViewProps) {
       <div>
         <h2 className="text-2xl font-bold text-slate-900">{lot.name}</h2>
         <p className="text-xs text-slate-500">{lot.zone} · USM Main Campus</p>
+        {lot.backendId !== undefined && (
+          <div className="mt-3 flex flex-wrap items-center gap-3">
+            <button
+              className="inline-flex items-center gap-2 rounded-lg border border-amber-500 bg-amber-400 px-3.5 py-2 text-xs font-semibold text-amber-950 shadow-sm transition-colors hover:bg-amber-500 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500 focus-visible:ring-offset-2"
+              onClick={() => {
+                setSubmittedComplaint(null);
+                setReporting(true);
+              }}
+              type="button"
+            >
+              <Flag className="h-3.5 w-3.5" />
+              Report a violation
+            </button>
+            {submittedComplaint !== null && (
+              <span className="text-xs font-medium text-emerald-800" role="status">
+                Complaint #{submittedComplaint} submitted for review.
+              </span>
+            )}
+          </div>
+        )}
+        {reporting && !selectedBay && (
+          <div
+            aria-live="polite"
+            className="mt-3 flex w-full items-center gap-3 rounded-xl border-2 border-amber-300 bg-amber-50 p-3.5 shadow-sm ring-2 ring-amber-100"
+            role="status"
+          >
+            <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-amber-200 text-amber-900">
+              <MousePointerClick aria-hidden="true" className="h-5 w-5" />
+            </span>
+            <div className="min-w-0 flex-1">
+              <p className="font-bold text-amber-950">
+                Select the parking bay involved
+              </p>
+              <p className="mt-0.5 text-xs text-amber-900">
+                Click a highlighted bay in the parking layout below.
+              </p>
+            </div>
+            <button
+              className="rounded-lg bg-rose-600 px-3.5 py-2 text-xs font-semibold text-white transition-colors hover:bg-rose-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-500 focus-visible:ring-offset-2"
+              onClick={() => setReporting(false)}
+              type="button"
+            >
+              Cancel
+            </button>
+          </div>
+        )}
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
@@ -275,6 +338,19 @@ export default function LotSlotView({ lot }: LotSlotViewProps) {
             ))}
         </div>
       </div>
+      {selectedBay && lot.backendId !== undefined && (
+        <ComplaintModal
+          bayCode={selectedBay.id}
+          locationId={lot.backendId}
+          locationName={lot.name}
+          onClose={() => setSelectedBay(null)}
+          onSubmitted={(complaintId) => {
+            setSelectedBay(null);
+            setReporting(false);
+            setSubmittedComplaint(complaintId);
+          }}
+        />
+      )}
     </div>
   );
 }

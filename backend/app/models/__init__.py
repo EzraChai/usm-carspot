@@ -23,6 +23,7 @@ from sqlalchemy import (
     ForeignKey,
     Identity,
     Integer,
+    LargeBinary,
     String,
     Text,
     UniqueConstraint,
@@ -175,6 +176,9 @@ class Violation(AdminBase):
     id = mapped_column(BigInteger, Identity(always=True), primary_key=True)
     bay_id = mapped_column(BigInteger, ForeignKey("bays.id"), nullable=False)
     violation_type = mapped_column(String(30), nullable=False, server_default=text("'overstay'"))
+    license_plate = mapped_column(String(20))
+    evidence_image = mapped_column(LargeBinary)
+    evidence_image_mime_type = mapped_column(String(32))
     detected_at = mapped_column(DateTime(timezone=True), nullable=False, server_default=text("NOW()"))
     duration_minutes = mapped_column(Integer, nullable=False, server_default=text("0"))
     evidence_image_path = mapped_column(Text)

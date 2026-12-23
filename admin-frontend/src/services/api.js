@@ -191,6 +191,10 @@ export function getViolations(reviewStatus = null) {
   return cachedGet(`/violations/${query ? `?${query}` : ""}`);
 }
 
+export function getViolationEvidenceUrl(violationId) {
+  return `${API_BASE_URL}/violations/${violationId}/evidence`;
+}
+
 export function reviewViolation(violationId, reviewStatus, remarks = "") {
   const params = new URLSearchParams({
     review_status: reviewStatus,

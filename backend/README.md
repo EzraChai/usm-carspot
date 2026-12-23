@@ -95,6 +95,19 @@ Test point:
 curl -N http://localhost:8000/bays/1/events
 ```
 
+### `POST /violations/complaints`
+Creates a pending user complaint from a parking-area bay selection.
+Submit `multipart/form-data` with `location_id`, `bay_code`, `license_plate`,
+`violation_type` (`overtime`, `double_parking`, `illegal_parking`, or
+`incorrect_occupancy_status`), and an `evidence` image (JPEG, PNG, or WebP, up to
+8 MB). The occupancy-status complaint covers bays where the displayed occupancy
+does not match whether a car is present. Complaint details and image bytes are
+saved to the database and can be reviewed in the admin portal.
+
+Apply `migrations/0001_add_complaint_evidence.sql` and
+`migrations/0002_allow_reported_violation_types.sql` before enabling this
+endpoint on an existing database.
+
 Errors: 404 unknown location/video/map. Unknown location ids return 404 with
 the list of configured ids.
 
@@ -183,6 +196,7 @@ share a bucket.
 | `RATE_LIMIT_DISABLED` | `0` | Set `1` to disable rate limiting |
 | `RATE_LIMIT_PER_MINUTE` | `60` | Default bucket limit |
 | `RATE_LIMIT_EVENTS_PER_MINUTE` | `30` | SSE connect limit |
+| `RATE_LIMIT_COMPLAINTS_PER_MINUTE` | `10` | Complaint upload limit |
 
 ## Frontend integration
 
