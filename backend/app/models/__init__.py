@@ -211,6 +211,7 @@ class SystemSetting(AdminBase):
     email_notifications = mapped_column(Boolean, nullable=False, server_default=text("true"))
     violation_notifications = mapped_column(Boolean, nullable=False, server_default=text("true"))
     system_notifications = mapped_column(Boolean, nullable=False, server_default=text("false"))
+    changed_by = mapped_column(BigInteger,ForeignKey("users.id", ondelete="SET NULL"),nullable=True)
     updated_at = mapped_column(
         DateTime(timezone=True), nullable=False, server_default=text("NOW()")
     )

@@ -1,4 +1,4 @@
-
+from datetime import datetime
 from pydantic import BaseModel, ConfigDict, Field
 
 
@@ -60,6 +60,9 @@ class SystemSettings(BaseModel):
     email_notifications: bool = True
     violation_notifications: bool = True
     system_notifications: bool = False
+
+    changed_by: int | None = None
+    updated_at: datetime | None = None
 
     model_config = ConfigDict(from_attributes=True)
 
