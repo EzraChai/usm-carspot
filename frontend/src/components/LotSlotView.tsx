@@ -200,12 +200,17 @@ export default function LotSlotView({ lot }: LotSlotViewProps) {
         {lot.backendId !== undefined && (
           <div className="flex max-w-full flex-wrap items-center justify-end gap-3 self-end sm:ml-auto sm:self-start">
             {submittedComplaint !== null && (
-              <span
-                className="text-right text-xs font-medium text-emerald-800"
+              <div
+                aria-live="polite"
+                className="flex items-center gap-2 rounded-lg border border-emerald-200 bg-emerald-50 px-3 py-2 text-xs font-medium text-emerald-800"
                 role="status"
               >
-                Complaint #{submittedComplaint} submitted for review.
-              </span>
+                <CheckCircle2 aria-hidden="true" className="h-4 w-4 shrink-0" />
+                <span>
+                  Violation submitted successfully. Complaint #
+                  {submittedComplaint} is under review.
+                </span>
+              </div>
             )}
             <button
               className="inline-flex shrink-0 items-center gap-2 rounded-lg border border-amber-500 bg-amber-400 px-3.5 py-2 text-xs font-semibold text-amber-950 shadow-sm transition-colors hover:bg-amber-500 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500 hover:cursor-pointer focus-visible:ring-offset-2"
