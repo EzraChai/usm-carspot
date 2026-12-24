@@ -155,6 +155,7 @@ function Violations() {
             <tr>
               <th>Violation ID</th>
               <th>Parking Bay</th>
+              <th>Parking Zone</th>
               <th>Car Plate</th>
               <th>Violation Type</th>
               <th>Detected At</th>
@@ -166,7 +167,7 @@ function Violations() {
           <tbody>
             {loading ? (
               <tr>
-                <td colSpan="7" className="empty-state">
+                <td colSpan="8" className="empty-state">
                   Loading violations...
                 </td>
               </tr>
@@ -179,8 +180,9 @@ function Violations() {
 
                   <td>
                     <strong>{violation.bay_code}</strong>
-                    <small>{violation.zone_name}</small>
                   </td>
+
+                  <td>{violation.zone_name}</td>
 
                   <td>{violation.license_plate || "-"}</td>
 
@@ -211,7 +213,7 @@ function Violations() {
               ))
             ) : (
               <tr>
-                <td colSpan="7" className="empty-state">
+                <td colSpan="8" className="empty-state">
                   No violations found.
                 </td>
               </tr>
