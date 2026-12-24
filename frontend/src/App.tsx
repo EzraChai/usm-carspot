@@ -1,8 +1,7 @@
 import { Link, NavLink, Route, Routes } from "react-router-dom";
-import { GraduationCap, HelpCircle, Info, Loader2 } from "lucide-react";
+import { GraduationCap, Info, Loader2 } from "lucide-react";
 import { useParkingFeed } from "./hooks/useParkingFeed";
 import FindParkingPage from "./pages/FindParkingPage";
-import ParkingGuidePage from "./pages/ParkingGuidePage";
 import LotPage from "./pages/LotPage";
 
 export default function App() {
@@ -43,29 +42,7 @@ export default function App() {
             >
               Find parking
             </NavLink>
-            <NavLink
-              to="/parking-guide"
-              className={({ isActive }) =>
-                `h-full flex items-center border-b-2 transition ${
-                  isActive
-                    ? "border-[#0B6E4F] text-[#0B6E4F] font-semibold"
-                    : "border-transparent text-slate-500 hover:text-slate-800"
-                }`
-              }
-            >
-              Parking guide
-            </NavLink>
           </nav>
-
-          <div className="flex items-center gap-3">
-            <Link
-              to="/parking-guide"
-              className="flex items-center gap-1 text-xs text-slate-500 hover:text-slate-800 transition"
-            >
-              <HelpCircle className="w-3.5 h-3.5" />
-              <span>Help</span>
-            </Link>
-          </div>
         </div>
       </header>
 
@@ -95,7 +72,6 @@ export default function App() {
                 />
               }
             />
-            <Route path="/parking-guide" element={<ParkingGuidePage />} />
             <Route path="/lots/:lotId" element={<LotPage lots={lots} />} />
             <Route
               path="*"
