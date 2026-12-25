@@ -18,6 +18,12 @@ const VIOLATION_OPTIONS = [
   { value: "incorrect_occupancy_status", label: "Incorrect occupancy status" },
 ];
 
+function validateLicensePlate(value: string) {
+  return /^[A-Z]{1,3} [0-9]{1,4}$/.test(value)
+    ? null
+    : "Enter a plate with 1–3 letters, a space, and 1–4 numbers (e.g. ABC 1234).";
+}
+
 export default function ComplaintModal({
   locationId,
   locationName,
@@ -31,6 +37,9 @@ export default function ComplaintModal({
   const [previewUrl, setPreviewUrl] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [licensePlateError, setLicensePlateError] = useState<string | null>(
+    null,
+  );
 
   useEffect(() => {
     if (!evidence) {
@@ -45,6 +54,10 @@ export default function ComplaintModal({
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    const plateError = validateLicensePlate(licensePlate);
+    setLicensePlateError(plateError);
+    if (plateError) return;
+
     if (!evidence) {
       setError("Choose a car photo to attach as evidence.");
       return;
@@ -158,15 +171,35 @@ export default function ComplaintModal({
             </span>
             <input
               autoComplete="off"
+              aria-describedby={
+                licensePlateError ? "license-plate-error" : undefined
+              }
+              aria-invalid={licensePlateError !== null}
               className="w-full rounded-lg border border-slate-300 px-3 py-2.5 text-sm uppercase outline-none focus:border-[#0B6E4F] focus:ring-2 focus:ring-emerald-100"
-              maxLength={20}
-              onChange={(event) =>
-                setLicensePlate(event.target.value.toUpperCase())
+              maxLength={8}
+              onChange={(event) => {
+                const value = event.target.value.toUpperCase();
+                setLicensePlate(value);
+                if (licensePlateError) {
+                  setLicensePlateError(validateLicensePlate(value));
+                }
+              }}
+              onBlur={() =>
+                setLicensePlateError(validateLicensePlate(licensePlate))
               }
               placeholder="e.g. PAA 1234"
               required
               value={licensePlate}
             />
+            {licensePlateError && (
+              <span
+                className="block text-xs font-normal text-rose-700"
+                id="license-plate-error"
+                role="alert"
+              >
+                {licensePlateError}
+              </span>
+            )}
           </label>
 
           <label className="block space-y-1.5 text-sm font-medium text-slate-700">
