@@ -19,7 +19,6 @@ interface LotSlotViewProps {
   lot: ParkingLot;
 }
 
-/** Row order of the physical lot, top to bottom: B, then A, then L. */
 const ROW_ORDER = ["B", "A", "L"];
 
 function rowPrefix(bayId: string): string {
@@ -110,7 +109,7 @@ export default function LotSlotView({ lot }: LotSlotViewProps) {
 
   const general = countByType("general");
   const staff = countByType("staff");
-  const oku = countByType("oku");
+  const reserved = countByType("reserved");
 
   const rows = groupBaysByRow(lot.bays);
 
@@ -180,7 +179,7 @@ export default function LotSlotView({ lot }: LotSlotViewProps) {
               : "bg-slate-100 text-slate-600"
           }`}
         >
-          {bay.type === "oku" ? "reserved" : bay.type}
+          {bay.type}
         </div>
       </button>
     );
@@ -286,7 +285,7 @@ export default function LotSlotView({ lot }: LotSlotViewProps) {
                   <Bookmark className="w-3.5 h-3.5 text-blue-600" /> Reserved
                 </span>
                 <span className="font-bold text-slate-900">
-                  {oku.free} / {oku.total}
+                  {reserved.free} / {reserved.total}
                 </span>
               </div>
             </div>

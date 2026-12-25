@@ -36,7 +36,7 @@ function mapBayType(typeName?: string): BayType {
     case 'staff':
       return 'staff';
     case 'oku':
-      return 'oku';
+      return 'reserved';
     default:
       return 'general';
   }
