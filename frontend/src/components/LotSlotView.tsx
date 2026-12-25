@@ -133,13 +133,9 @@ export default function LotSlotView({ lot }: LotSlotViewProps) {
         className={`p-2.5 rounded-xl border text-center transition-all flex-[1_0_5rem] min-w-0 appearance-none ${
           isUnknown
             ? "bg-slate-50 border-dashed border-slate-300"
-            : isStaff
-              ? `bg-yellow-100 border-2 ${
-                  isFree ? "border-emerald-600 shadow-xs" : "border-rose-500"
-                }`
-              : isFree
-                ? "bg-emerald-100 border-2 border-emerald-600 shadow-xs"
-                : "bg-rose-100 border-2 border-rose-500"
+            : isFree
+              ? "bg-emerald-100 border-2 border-emerald-600 shadow-xs"
+              : "bg-rose-100 border-2 border-rose-500"
         } ${
           reporting
             ? "cursor-pointer ring-2 ring-amber-300 ring-offset-1 hover:ring-4 hover:ring-amber-500 focus-visible:ring-4 focus-visible:ring-amber-500"
@@ -180,7 +176,7 @@ export default function LotSlotView({ lot }: LotSlotViewProps) {
         <div
           className={`mt-1.5 text-[10px] uppercase tracking-wide px-1.5 py-0.5 rounded text-center leading-tight ${
             isStaff
-              ? "bg-yellow-200 text-yellow-950"
+              ? "bg-slate-100 text-yellow-700"
               : "bg-slate-100 text-slate-600"
           }`}
         >
