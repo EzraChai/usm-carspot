@@ -176,7 +176,7 @@ export default function LotSlotView({ lot }: LotSlotViewProps) {
         <div
           className={`mt-1.5 text-[10px] uppercase tracking-wide px-1.5 py-0.5 rounded text-center leading-tight ${
             isStaff
-              ? "bg-slate-100 text-yellow-700"
+              ? "bg-yellow-200 font-bold text-yellow-900"
               : "bg-slate-100 text-slate-600"
           }`}
         >
